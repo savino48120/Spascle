@@ -14,6 +14,8 @@ export const LAB_SLUG = "lab";
 export const ROUTES = {
   home: "/",
   learn: "/learn",
+  /** Gamified learning roadmap (gamification/journey_page_ui_spec.md). */
+  journey: "/journey",
   /** Python learning home (SCR-002). */
   python: "/learn/python",
   lesson: (moduleSlug: string, lessonSlug: string) =>
