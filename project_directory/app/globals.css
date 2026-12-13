@@ -81,6 +81,22 @@
   --color-gradient-strong: var(--tk-gradient-strong);
   --color-gradient-soft: var(--tk-gradient-soft);
 
+  /* Gamification (gamification/journey_page_ui_spec.md §7). */
+  --color-node-current: var(--tk-node-current);
+  --color-node-current-shadow: var(--tk-node-current-shadow);
+  --color-node-complete: var(--tk-node-complete);
+  --color-node-complete-shadow: var(--tk-node-complete-shadow);
+  --color-node-locked: var(--tk-node-locked);
+  --color-node-locked-shadow: var(--tk-node-locked-shadow);
+  --color-node-locked-foreground: var(--tk-node-locked-foreground);
+  --color-trail: var(--tk-trail);
+  --color-trail-complete: var(--tk-trail-complete);
+  --color-streak: var(--tk-streak);
+  --color-crystal: var(--tk-crystal);
+  --color-energy: var(--tk-energy);
+  --color-xp: var(--tk-xp);
+  --color-mascot-outline: var(--tk-mascot-outline);
+
   /*
    * shadcn/ui aliases so components added with `npx shadcn add` pick up the
    * SPASCLE palette. Note: shadcn's `bg-secondary` means a neutral surface,
@@ -151,6 +167,12 @@
   --shadow-sm: var(--tk-shadow-sm);
   --shadow-md: var(--tk-shadow-md);
   --shadow-lg: var(--tk-shadow-lg);
+  /* Solid "pressable" shadows for roadmap coins and game badges. */
+  --shadow-node-current: 0 6px 0 var(--tk-node-current-shadow);
+  --shadow-node-complete: 0 6px 0 var(--tk-node-complete-shadow);
+  --shadow-node-locked: 0 6px 0 var(--tk-node-locked-shadow);
+  --shadow-badge-gold: 0 4px 0 var(--tk-secondary-hover);
+  --shadow-banner: 0 4px 0 var(--tk-node-current-shadow);
 
   /* ---- Layout sizes ------------------------------------------------
    * Breakpoints use Tailwind defaults, which match spec §17.4:
@@ -162,6 +184,56 @@
   --spacing-header: 4rem; /* h-header, top-header, scroll-mt-header */
   --spacing-sidebar: 17.5rem; /* w-sidebar: learning-area course navigation */
   --spacing-ad-rail: 18rem; /* w-ad-rail: learning-area advertising column (hidden for now) */
+}
+
+/*
+ * Gamification motion (gamification/journey_page_ui_spec.md §6). Usage:
+ * animate-float, animate-pulse-ring, ... All of them are switched off by the
+ * prefers-reduced-motion rule below.
+ */
+@theme {
+  --animate-float: float 3.2s ease-in-out infinite;
+  --animate-blink: blink 5s ease-in-out infinite;
+  --animate-wave: wave 1.6s ease-in-out infinite;
+  --animate-pop-in: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-bounce-soft: bounce-soft 1.4s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-flicker: flicker 1.2s ease-in-out infinite alternate;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-22deg); }
+    75% { transform: rotate(12deg); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.55); opacity: 0; }
+  }
+  @keyframes bounce-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+  }
+  @keyframes flicker {
+    from { transform: scale(1) rotate(-3deg); }
+    to { transform: scale(1.08) rotate(3deg); }
+  }
 }
 
 @layer base {
@@ -221,4 +293,9 @@
 .theme-switching,
 .theme-switching * {
   transition: none !important;
+}
+
+/* Soft halo so the mascot's dark outline stays visible on dark surfaces. */
+[data-theme="dark"] .mascot-glow {
+  filter: drop-shadow(0 0 10px rgb(232 166 223 / 0.35));
 }

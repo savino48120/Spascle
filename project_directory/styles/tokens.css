@@ -107,6 +107,25 @@
   /* ---- Brand gradient (hero/CTA). Text on it stays ≥ AA ----------- */
   --tk-gradient-strong: #e3bedd;
   --tk-gradient-soft: #f2dfef;
+
+  /* ---- Gamification (gamification/journey_page_ui_spec.md §7) -----
+   * Roadmap "coins" get a solid darker shadow for a pressable 3D look.
+   * Icons on coins are white on current/complete (≥ 4.5:1 checked). */
+  --tk-node-current: #7a1f70;
+  --tk-node-current-shadow: #4a0a43;
+  --tk-node-complete: #15803d;
+  --tk-node-complete-shadow: #0f5c2c;
+  --tk-node-locked: #e2e8f0;
+  --tk-node-locked-shadow: #cbd5e1;
+  --tk-node-locked-foreground: #64748b;
+  --tk-trail: #cbd5e1;
+  --tk-trail-complete: #86c79d;
+  --tk-streak: #ea580c;
+  --tk-crystal: #0284c7;
+  --tk-energy: #e11d48;
+  --tk-xp: #db9000;
+  /* Mascot outline: dark ink on light backgrounds. */
+  --tk-mascot-outline: #2a1028;
 }
 
 [data-theme="dark"] {
@@ -190,4 +209,21 @@
   /* ---- Brand gradient --------------------------------------------- */
   --tk-gradient-strong: #4a1544;
   --tk-gradient-soft: #2e1530;
+
+  /* ---- Gamification ------------------------------------------------ */
+  --tk-node-current: #a3399a;
+  --tk-node-current-shadow: #6b1f63;
+  --tk-node-complete: #16a34a;
+  --tk-node-complete-shadow: #0f6b31;
+  --tk-node-locked: #374151;
+  --tk-node-locked-shadow: #1f2937;
+  --tk-node-locked-foreground: #9ca3af;
+  --tk-trail: #374151;
+  --tk-trail-complete: #1f7a43;
+  --tk-streak: #fb923c;
+  --tk-crystal: #38bdf8;
+  --tk-energy: #fb7185;
+  --tk-xp: #f0b43c;
+  /* Same dark ink; .mascot-glow adds a soft halo on dark surfaces. */
+  --tk-mascot-outline: #2a1028;
 }
