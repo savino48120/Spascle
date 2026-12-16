@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { UserMenu, UserMenuFallback } from "@/components/auth/user-menu";
 import { PythonLogo } from "@/components/shared/python-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,11 @@ export function LandingHeader() {
             </Link>
           </Button>
           <ThemeToggle />
+          <div className="hidden sm:flex">
+            <Suspense fallback={<UserMenuFallback />}>
+              <UserMenu />
+            </Suspense>
+          </div>
           <Button asChild size="sm" className="sm:h-10 sm:px-4">
             <Link href={PRIMARY_CTA.href}>
               {PRIMARY_CTA.label}

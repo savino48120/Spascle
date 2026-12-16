@@ -16,6 +16,13 @@ export const ROUTES = {
   learn: "/learn",
   /** Gamified learning roadmap (gamification/journey_page_ui_spec.md). */
   journey: "/journey",
+  signIn: "/sign-in",
+  signUp: "/sign-up",
+  forgotPassword: "/forgot-password",
+  /** Choose a new password; reached from the recovery email. */
+  resetPassword: "/reset-password",
+  /** Route handler that verifies email links (supabase/templates/). */
+  authConfirm: "/auth/confirm",
   /** Python learning home (SCR-002). */
   python: "/learn/python",
   lesson: (moduleSlug: string, lessonSlug: string) =>

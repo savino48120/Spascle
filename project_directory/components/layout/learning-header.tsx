@@ -1,5 +1,7 @@
 import { Route } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { UserMenu, UserMenuFallback } from "@/components/auth/user-menu";
 import { GlobalContextSelect } from "@/components/learning/context/global-context-select";
 import { MobileCourseNav } from "@/components/learning/navigation/mobile-course-nav";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -9,7 +11,8 @@ import { SiteLogo } from "./site-logo";
 
 /**
  * Compact learning-area header (ui_specification §8.3): brand, current course,
- * a link to the Journey, global scientific-context selector and theme switcher.
+ * a link to the Journey, global scientific-context selector, theme switcher
+ * and account menu.
  */
 export function LearningHeader({
   publishedLessonKeys,
@@ -40,6 +43,9 @@ export function LearningHeader({
           </Link>
           <GlobalContextSelect />
           <ThemeToggle />
+          <Suspense fallback={<UserMenuFallback />}>
+            <UserMenu />
+          </Suspense>
         </div>
       </div>
     </header>

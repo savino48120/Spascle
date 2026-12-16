@@ -1,6 +1,6 @@
 # Gamification: Implementation Plan
 
-Status: In progress. Decisions D1 to D8 accepted (16 Dec 2026). M0 and M1 done, not yet committed
+Status: In progress. Decisions D1 to D8 accepted (16 Dec 2026). M0 and M1 merged into `feat/gamification` (PR #12); M2 done on `feat/gamification-m2-auth`, not yet committed
 Branch: `feat/gamification` (integration branch, not merged to `main` until release)
 Last updated: 16 December 2026
 
@@ -99,20 +99,29 @@ Goal: the prototype is correct and reachable before it gets real data.
 - [x] "Soon" nav items were already non-focusable `aria-disabled` placeholders; no change needed.
 - [ ] Manual design and accessibility pass in a browser (keyboard path through the roadmap, both themes, 320px). Recommended before M2 starts.
 
-### M2: Supabase foundation and authentication (L)
+### M2: Supabase foundation and authentication (L): done
 
 Goal: learners can create an account and sign in. Covers SRS FR-080 to FR-083.
 
-- Packages `@supabase/supabase-js`, `@supabase/ssr`; `lib/supabase/{client,server,proxy,admin}.ts`; `proxy.ts` session refresh.
-- Env variables in `.env.example` and validated in `lib/env.ts`.
-- `supabase/` folder, first migration: `profiles` table, RLS policies, trigger that creates a profile on sign-up, time zone captured from the browser.
-- Generated `types/database.types.ts` and a script to regenerate it.
-- Pages: `/sign-in`, `/sign-up`, `/forgot-password`, `/auth/reset`, `/auth/callback` route handler, sign-out Server Action. shadcn form components, Zod schemas shared by client and server, safe redirect allow-list.
-- Auth state in the headers (avatar menu: profile, sign out).
-- `/journey` reads the user with `getClaims()` inside a `Suspense` boundary (G8); signed-out visitors see the preview (D2).
-- Document the auth contracts in `api_contracts.md`.
+- [x] `@supabase/supabase-js`, `@supabase/ssr`, `zod`, `server-only`; Supabase CLI as a dev dependency.
+- [x] `lib/env.ts`: Zod-validated config. Both variables missing → accounts off (guest mode, so CI and Vercel previews without Supabase still work); partial or malformed → throws.
+- [x] `lib/supabase/server.ts` (per-request client; `await connection()` keeps the client's clock read at request time under `cacheComponents`), `lib/supabase/proxy.ts` + `proxy.ts` (session refresh, forwards Supabase's cache-control headers). No browser client or admin client yet: nothing needs them.
+- [x] Local stack: `supabase/config.jsonc` (email confirmation on, 8+ character passwords with letters and digits, localhost redirects), email templates in `supabase/templates/` that link to `/auth/confirm` (token-hash flow, works across devices).
+- [x] Migration `20261216000000_create_profiles.sql`: `profiles`, RLS, column-level update grants, time-zone validation trigger, `handle_new_user()` that sanitises sign-up metadata.
+- [x] `types/database.types.ts` generated (`npm run db:types`).
+- [x] Pages `/sign-in` (password or magic link), `/sign-up`, `/forgot-password`, `/reset-password`; route handler `/auth/confirm`; sign-out action. `components/auth/`, shadcn `Input` and `Label` restyled with tokens.
+- [x] Account menu (`UserMenu`) in the learning header, landing header (`sm+`), Journey sidebar and Journey mobile bar.
+- [x] Journey: demo data removed. Guests and new learners see starter values; guests get a "Save your progress" prompt (D2).
+- [x] Contracts in `api_contracts.md`.
+- Deferred: Google and GitHub OAuth (D5; needs provider apps and a callback route), profile editing (M6).
 
-Done when: sign up, verify email, sign in, reset password and sign out work end to end; RLS tested with two users (user A cannot read user B's profile); no secret key reachable from client code.
+Verification:
+- Unit tests: 48 (schemas, redirect allow-list, levels, roadmap).
+- Database tests: 10, `npm run test:db` against the local stack (own-row access, no cross-user reads or writes, protected columns, no insert/delete, time-zone and name validation, sanitised sign-up metadata, cascade delete). Not in CI yet (needs Docker; planned for M8).
+- Manual, production build in Chrome: sign-up validation errors, sign-up, confirmation email (Mailpit), link sign-in, account menu, sign-out, wrong and correct password, `next` redirect. curl: invalid, reused and open-redirect links rejected; signed-in visit to `/sign-in` redirects.
+- Not exercised in the browser: submitting the new-password form after a recovery email (the link handler and the expired-link page were checked).
+
+**Before deploying:** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel, push the migration to the hosted project (`supabase link`, `supabase db push`), copy the three email templates and the auth settings into the dashboard, and configure SMTP.
 
 ### M3: Completing lessons and saving progress (L)
 
