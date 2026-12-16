@@ -230,6 +230,40 @@ print(str(4) + " atoms")`,
         text: "`int(3.9)` gives `3`, not `4`: it simply removes everything after the decimal point. Use `round(3.9)` if you want the nearest whole number.",
       },
     ],
+    checkpoints: [
+      {
+        afterStep: "Using variables in calculations",
+        question: {
+          id: "m2l1-c1",
+          question: "What does this code print?",
+          code: `mass = 27.0
+volume = 10.0
+density = mass / volume
+print(density)`,
+          options: [
+            { id: "a", text: "`2.7`" },
+            { id: "b", text: "`density`" },
+            { id: "c", text: "`mass / volume`" },
+          ],
+          correctOptionId: "a",
+          explanation: "`density` holds the result of `27.0 / 10.0`, and `print(density)` shows that value, not the variable's name.",
+        },
+      },
+      {
+        afterStep: "Data types",
+        question: {
+          id: "m2l1-c2",
+          question: `What does \`print(type("4"))\` show?`,
+          options: [
+            { id: "a", text: "`<class 'int'>`" },
+            { id: "b", text: "`<class 'float'>`" },
+            { id: "c", text: "`<class 'str'>`" },
+          ],
+          correctOptionId: "c",
+          explanation: `The quotes make \`"4"\` a string (\`str\`), even though it looks like a number.`,
+        },
+      },
+    ],
     exercises: [
       {
         id: "m2l1-q1",
@@ -1003,6 +1037,22 @@ fahrenheit = celsius * 9 / 5 + 32
 print(f"{celsius:.1f} °C = {kelvin:.2f} K")
 print(f"{celsius:.1f} °C = {fahrenheit:.1f} °F")`,
         stdin: "1085",
+      },
+    ],
+    checkpoints: [
+      {
+        afterStep: "Converting input to numbers",
+        question: {
+          id: "m2l4-c1",
+          question: "Which line gives you a mass you can divide by a volume?",
+          options: [
+            { id: "a", text: `\`mass = input("Mass: ")\`` },
+            { id: "b", text: `\`mass = float(input("Mass: "))\`` },
+            { id: "c", text: `\`mass = input(float("Mass: "))\`` },
+          ],
+          correctOptionId: "b",
+          explanation: "`input()` always returns a string. Wrapping it in `float()` converts what the user typed into a number.",
+        },
       },
     ],
     exercises: [

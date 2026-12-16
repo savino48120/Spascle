@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LessonSkeleton } from "@/components/learning/lesson/lesson-skeleton";
+import { PlayerSkeleton } from "@/components/learning/player/player-skeleton";
 import { getLessonContent } from "@/data/lessons";
 import { LAB_SLUG, ROUTES } from "@/lib/constants/routes";
 import { PYTHON_COURSE } from "@/data/python-course";
@@ -44,16 +44,14 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
 }
 
 /**
- * Lesson view (SCR-004), also used for module labs. The page itself doesn't
- * read `params`, so the shared App Shell (article frame + skeleton) renders instantly on client navigation
- * while the lesson for this URL streams in.
+ * Lesson player page (SCR-004, decision D10), also used for module labs. The
+ * page itself doesn't read `params`, so the skeleton renders instantly on
+ * client navigation while the lesson for this URL streams in.
  */
 export default function LessonPage({ params }: LessonPageProps) {
   return (
-    <article className="flex max-w-5xl flex-col gap-10 px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-      <Suspense fallback={<LessonSkeleton />}>
-        <LessonFromParams params={params} />
-      </Suspense>
-    </article>
+    <Suspense fallback={<PlayerSkeleton />}>
+      <LessonFromParams params={params} />
+    </Suspense>
   );
 }

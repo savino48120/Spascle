@@ -146,6 +146,36 @@ print(2 + 3)`,
         text: "Examples use materials science by default. If you work in another field, choose it with the **Examples in this lesson** selector, or set a default for the whole course in the header.",
       },
     ],
+    checkpoints: [
+      {
+        afterStep: "Programming languages and Python",
+        question: {
+          id: "m1l1-c1",
+          question: "How does the Python interpreter run your source code?",
+          options: [
+            { id: "a", text: "It runs the statements in whichever order is fastest" },
+            { id: "b", text: "It reads from top to bottom and carries out each statement as it reaches it" },
+            { id: "c", text: "It guesses what you meant and fixes mistakes for you" },
+          ],
+          correctOptionId: "b",
+          explanation: "Python is an interpreted language: the interpreter works through the code in order and does exactly what each statement says.",
+        },
+      },
+      {
+        afterStep: "Why Python?",
+        question: {
+          id: "m1l1-c2",
+          question: "Which of these is **not** a reason Python is popular in research?",
+          options: [
+            { id: "a", text: "Its syntax is short and readable" },
+            { id: "b", text: "It has scientific libraries such as NumPy and Matplotlib" },
+            { id: "c", text: "It only runs on one operating system" },
+          ],
+          correctOptionId: "c",
+          explanation: "Python is free, open source and runs on any operating system. Readability and its scientific libraries are why researchers choose it.",
+        },
+      },
+    ],
     exercises: [
       {
         id: "m1l1-q1",
@@ -274,6 +304,22 @@ print(1085 + 273.15)   # calculated and shown`,
         tone: "info",
         title: "You can skip installation for now",
         text: "You can complete the whole course in the browser. Install Python locally whenever you are ready to work on your own data.",
+      },
+    ],
+    checkpoints: [
+      {
+        afterStep: "Scripts and the interactive prompt",
+        question: {
+          id: "m1l2-c1",
+          question: "Where does your code run when you press **Run** in SPASCLE?",
+          options: [
+            { id: "a", text: "In your web browser, on your own computer" },
+            { id: "b", text: "On a SPASCLE server" },
+            { id: "c", text: "In a Python app you must install first" },
+          ],
+          correctOptionId: "a",
+          explanation: "SPASCLE runs Python inside your browser with Pyodide, so nothing needs installing and your code isn't sent to a server.",
+        },
       },
     ],
     exercises: [
@@ -490,6 +536,22 @@ Price: 3.5`,
         tone: "tip",
         title: "A simple debugging routine",
         text: "Read the last line of the error first: it tells you what went wrong. Then look at the line number, check that line and the one before it, fix one thing at a time, and run the program again.",
+      },
+    ],
+    checkpoints: [
+      {
+        afterStep: "Syntax",
+        question: {
+          id: "m1l3-c1",
+          question: "Which line runs without an error?",
+          options: [
+            { id: "a", text: `\`print("Hello")\`` },
+            { id: "b", text: `\`Print("Hello")\`` },
+            { id: "c", text: `\`print("Hello')\`` },
+          ],
+          correctOptionId: "a",
+          explanation: "Names are case-sensitive, so `Print` doesn't exist, and quotes must come in matching pairs.",
+        },
       },
     ],
     exercises: [

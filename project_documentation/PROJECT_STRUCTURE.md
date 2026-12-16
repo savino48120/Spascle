@@ -92,10 +92,10 @@ Two route groups give two different shells without affecting URLs.
 | `/journey` | `app/(app)/journey/page.tsx` | Gamified app shell (`(app)/layout.tsx`: sidebar on `lg+`, bottom tab bar below) | Roadmap, stats, quests. Starter values until M3; guests see a sign-up prompt. `noindex` |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | `app/(auth)/*/page.tsx` | Auth shell (`(auth)/layout.tsx`: full-page plum lattice background; on `lg+` the illustration on the left and decorations behind a frosted-glass form card on the right; background and form only below `lg`) | Forms post to Server Actions in `services/auth/actions.ts` |
 | `/auth/confirm` | `app/auth/confirm/route.ts` | Route handler | Verifies email links, then redirects |
-| `/learn/python` | `app/learn/python/page.tsx` | Learning shell (`learn/python/layout.tsx`) | Course overview |
-| `/learn/python/[moduleSlug]/[lessonSlug]` | `.../[lessonSlug]/page.tsx` | Learning | Lesson, or the module lab when `lessonSlug === "lab"` (`LAB_SLUG`) |
-| `/learn/python/[moduleSlug]/[lessonSlug]/exercise` | `.../exercise/page.tsx` | Learning | Coding exercise after a lesson |
-| `/learn/python/labs` | `app/learn/python/labs/page.tsx` | Learning | Labs placeholder |
+| `/learn/python` | `app/learn/python/(course)/page.tsx` | Course shell (`(course)/layout.tsx`: header + course sidebar) | Course overview |
+| `/learn/python/labs` | `app/learn/python/(course)/labs/page.tsx` | Course shell | Labs placeholder |
+| `/learn/python/[moduleSlug]/[lessonSlug]` | `app/learn/python/(player)/[moduleSlug]/[lessonSlug]/page.tsx` | Lesson player (`(player)/layout.tsx`: full screen, no header) | Lesson in steps, or the module lab when `lessonSlug === "lab"` (`LAB_SLUG`) |
+| `/learn/python/[moduleSlug]/[lessonSlug]/exercise` | `.../exercise/page.tsx` | Lesson player | Coding exercise: problem left, editor right |
 
 Other files in `app/`:
 
@@ -109,6 +109,23 @@ Other files in `app/`:
 
 Route-local components sit next to their page when only that route uses them
 (`lesson-view.tsx`, `lab-view.tsx`, `exercise-view.tsx`).
+
+**Lesson player (decision D10).** Lessons are split into steps at each `heading` block by
+`lib/lesson-steps.ts`. Each step is rendered on the server and handed to the client
+`LessonPlayer`, which shows one at a time (all stay in the HTML). The account menu and the
+guest sign-up prompt read cookies, so they are passed into the cached views as slots
+(`player-account-slots.tsx`). To change how lessons are split, edit `splitLessonIntoSteps`
+and its tests.
+
+**Checkpoints (decision D11).** A lesson's optional `checkpoints` array (in `data/lessons/`)
+holds one-question checks, each with `afterStep` set to the heading of the step it follows.
+`buildLessonStages` slots them in. The content test fails when a lesson has two
+reading-heavy steps in a row (no runnable code, or `LESSON_STEP_RULES.longStepWordCount`+
+words) without a checkpoint, so when you add or lengthen lesson text, run `npm test` and add
+a checkpoint where it asks.
+
+To change the celebration, edit `celebration-dialog.tsx` (Spascle's `cheer` pose lives in
+`spascle-mascot.tsx`).
 
 **Rule:** never hard-code a URL. Add it to `ROUTES` in
 `lib/constants/routes.ts` and link through it.
@@ -126,9 +143,10 @@ Route-local components sit next to their page when only that route uses them
 | `landing/` | Landing-page sections | `hero-section`, `features-section`, `pathway-section`, `contexts-section`, `cta-section`, ... |
 | `learning/code-editor/` | Monaco editor + Pyodide runner UI | `monaco-python-editor`, `try-it-editor`, `run-output` |
 | `learning/context/` | Scientific-context selectors (global and per lesson) | `global-context-select`, `lesson-context-select`, `lesson-context` |
-| `learning/lesson/` | Lesson rendering | `lesson-blocks`, `rich-text`, `code-example`, `knowledge-check`, `lesson-header`, `lesson-navigation` |
+| `learning/lesson/` | Lesson rendering | `lesson-blocks`, `rich-text`, `code-example`, `knowledge-check`, `lesson-navigation` |
 | `learning/exercise/` | Exercise workspace | `coding-exercise-workspace`, `exercise-variant-switch` |
 | `learning/navigation/` | Course navigation | `course-sidebar`, `mobile-course-nav` |
+| `learning/player/` | Lesson player (M3a): top bar, steps, practice panel, celebration | `lesson-player`, `exercise-player`, `player-top-bar`, `practice-panel`, `celebration-dialog`, `celebration-account-prompt`, `player-account-slots`, `exercise-completion`, `player-skeleton` |
 | `gamification/app-shell/` | Gamified shell navigation | `app-nav-items.ts` (single source for nav entries), `app-sidebar-nav`, `mobile-tab-bar` |
 | `gamification/journey/` | Roadmap | `journey-roadmap`, `roadmap-node`, `module-banner`, `jump-to-current-button` |
 | `gamification/mascot/` | Spascle mascot (inline SVG, poses) | `spascle-mascot` |

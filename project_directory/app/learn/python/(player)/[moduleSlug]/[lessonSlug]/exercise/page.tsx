@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LessonSkeleton } from "@/components/learning/lesson/lesson-skeleton";
+import { PlayerSkeleton } from "@/components/learning/player/player-skeleton";
 import { ROUTES } from "@/lib/constants/routes";
 import { findExerciseLocation, getAllExerciseParams } from "@/lib/course";
 import { ExerciseFromParams } from "./exercise-view";
@@ -26,10 +26,8 @@ export async function generateMetadata({ params }: ExercisePageProps): Promise<M
 /** Hands-on coding exercise that follows a lesson. Same streaming shell as the lesson page. */
 export default function ExercisePage({ params }: ExercisePageProps) {
   return (
-    <article className="flex max-w-5xl flex-col gap-10 px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-      <Suspense fallback={<LessonSkeleton />}>
-        <ExerciseFromParams params={params} />
-      </Suspense>
-    </article>
+    <Suspense fallback={<PlayerSkeleton />}>
+      <ExerciseFromParams params={params} />
+    </Suspense>
   );
 }
