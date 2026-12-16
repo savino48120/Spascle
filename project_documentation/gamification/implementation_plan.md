@@ -1,6 +1,6 @@
 # Gamification: Implementation Plan
 
-Status: In progress. Decisions D1 to D8 accepted (16 Dec 2026). M0 and M1 merged into `feat/gamification` (PR #12); M2 done on `feat/gamification-m2-auth`, not yet committed
+Status: In progress. M0 and M1 merged (PR #12), M2 merged (PR #13) into `feat/gamification`. M3a in progress on `feat/gamification-m3-progress`
 Branch: `feat/gamification` (integration branch, not merged to `main` until release)
 Last updated: 16 December 2026
 
@@ -53,9 +53,26 @@ All recommendations below were **accepted** by the product owner on
 | D3 | How are exercise passes trusted, given code runs in the browser? | MVP: accept a client-reported pass, but the server validates the node exists, prerequisites are met, it is idempotent (XP once) and rate-limited. Re-evaluate before leagues (M7), where cheating affects others; options then are a server-side runner or excluding exercise XP from league scores | M3 |
 | D4 | Keep "energy"? | Remove it from the UI in M1 (mechanics §5 recommends no learning limits). Keep the field out of `LearnerStats` | M1 |
 | D5 | Auth methods for launch | Email + password and magic link first; Google and GitHub OAuth in the same milestone if the Supabase project is set up for them; ORCID later | M2 |
-| D6 | Keep progress made before signing up? | Not in MVP. Guests see the preview; progress starts at sign-up. Revisit if analytics show many guest learners | M3 |
+| D6 | Keep progress made before signing up? | No (re-confirmed 16 Dec 2026). Guests can use every lesson, exercise and celebration, but nothing is saved; progress starts at sign-up. The celebration screen invites guests to sign up | M3 |
 | D7 | Linear unlocking or free navigation? | Roadmap shows linear "next step", but lessons remain open by URL (learning first). Locked nodes are visual guidance; the server only refuses XP for nodes whose prerequisites are incomplete | M3 |
+| D9 | How do lessons become less text-heavy? (16 Dec 2026) | Redesign the presentation first: a Coddy-inspired lesson player with short steps, a key-points view and code/quiz beside the text. Existing lesson text stays; trimming it is later content work | M3a |
+| D10 | Does the player replace the current lesson and exercise pages? (16 Dec 2026) | Yes, at the **same URLs**. The course overview `/learn/python` stays as the public outline. See §2.1 | M3a |
+| D11 | How do we break up long reading? (16 Dec 2026) | A one-question **checkpoint** after every two reading-heavy steps in a row (no runnable code, or 100+ words). Continue unlocks on the correct answer; learners can retry. Not needed after the final step, which leads into the quick check. Enforced by a content test | M3a |
 | D8 | Supabase projects | One project for development, one for production; local development with `supabase start` (Docker) | M2 |
+
+### 2.1 Why the player replaces the lesson pages (D10)
+
+- **Same URLs.** `/learn/python/<module>/<lesson>` and `.../exercise` keep working, so the
+  Journey, bookmarks, search results and shared links don't break.
+- **Still readable by search engines.** The whole lesson is rendered on the server; the
+  player only changes which step is visible, so every step stays in the page HTML.
+- **One experience to maintain.** Two versions of every lesson would double the design,
+  testing and content work for each change.
+- **The overview stays public.** `/learn/python` keeps the full course outline for people
+  browsing and for SEO; the Journey is the learner's home. The old per-lesson course
+  sidebar is replaced by a slim top bar with a close button (back to the Journey).
+- **Inspired, not copied.** The split layout (text left, interactive panel right, slim
+  top bar) is a common pattern; colours, mascot, icons and wording are SPASCLE's own.
 
 ---
 
@@ -123,7 +140,40 @@ Verification:
 
 **Before deploying:** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel, push the migration to the hosted project (`supabase link`, `supabase db push`), copy the three email templates and the auth settings into the dashboard, and configure SMTP.
 
-### M3: Completing lessons and saving progress (L)
+### M3a: Lesson player and celebration (L)
+
+Goal: lessons feel short, guided and rewarding, for guests and members alike (D9, D10).
+
+- Immersive player layout for lessons and exercises (route group, same URLs): slim top bar
+  (close → Journey, title, step progress, stats or sign-in, scientific field, theme).
+- Lessons split into steps at each heading; one step at a time with Back / Continue, a
+  segmented progress bar and a "Key points" tab (learning objectives).
+- Right panel per step: the step's code in a runnable editor; otherwise Spascle with a short
+  tip. Final step: "Ready for a quick check?" with Start / Skip, then the knowledge check.
+- Exercises: problem and requirements on the left; editor, run, output and expected output
+  on the right.
+- Celebration when a lesson or exercise is finished: Spascle in a new "cheer" pose, confetti,
+  XP earned, a **Continue** call to action to the next step, and a sign-up prompt for guests.
+  Reduced-motion safe.
+- Small screens: one column; the interactive panel follows the step's text.
+
+Done when: every published lesson and exercise works in the player on desktop and mobile;
+keyboard users can move through steps, the quiz and the celebration; build, lint, tests pass.
+
+Status (16 Dec 2026), on `feat/gamification-m3-progress`, not yet committed:
+
+- [x] `(course)` and `(player)` route groups; same URLs
+- [x] `splitLessonIntoSteps` with unit tests (all 24 lessons give 3–8 steps)
+- [x] Lesson player: steps, Key points tab, Try-it panel, quick check intro and quiz
+- [x] Exercise player: problem left, editor right, celebration on first correct output
+- [x] Celebration dialog with Spascle's new `cheer` pose, confetti (off under reduced motion),
+      XP, Continue, guest sign-up prompt
+- [x] Checked in the browser on desktop and a 390px-wide phone view; lint, types, tests, build
+- [x] Checkpoints (D11): 12 questions in 10 lessons; `lib/lesson-steps.test.ts` fails if any
+      lesson has two reading-heavy steps in a row without one
+- [ ] Trim lesson wording module by module (content work, later)
+
+### M3b: Completing lessons and saving progress (L)
 
 Goal: the core loop. Learners complete nodes and the roadmap moves. Covers FR-084, FR-085.
 

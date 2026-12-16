@@ -542,6 +542,25 @@ print(readings)`,
         text: "Unlike list slices, an array slice shares its data with the original array. Changing the slice changes the original. Use `.copy()` if you need an independent array: `part = readings[:3].copy()`.",
       },
     ],
+    checkpoints: [
+      {
+        afterStep: "Array attributes",
+        question: {
+          id: "m6l2-c1",
+          question: "What does this code print?",
+          code: `import numpy as np
+values = np.array([1, 2.5, 3])
+print(values.dtype)`,
+          options: [
+            { id: "a", text: "`int64`" },
+            { id: "b", text: "`float64`" },
+            { id: "c", text: "A mix of `int64` and `float64`" },
+          ],
+          correctOptionId: "b",
+          explanation: "All elements of an array share one data type. Mixing integers and floats makes NumPy store everything as floats.",
+        },
+      },
+    ],
     exercises: [
       {
         id: "m6l2-q1",

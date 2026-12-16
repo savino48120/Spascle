@@ -437,6 +437,25 @@ print(lattice)`,
 (5.431, 5.431, 5.5)`,
       },
     ],
+    checkpoints: [
+      {
+        afterStep: "Unpacking",
+        question: {
+          id: "m3l2-c1",
+          question: "What does this code print?",
+          code: `low, high = 1085, 660
+low, high = high, low
+print(low)`,
+          options: [
+            { id: "a", text: "`1085`" },
+            { id: "b", text: "An error" },
+            { id: "c", text: "`660`" },
+          ],
+          correctOptionId: "c",
+          explanation: "Python builds the tuple `(660, 1085)` on the right first, then unpacks it, so the two values swap.",
+        },
+      },
+    ],
     exercises: [
       {
         id: "m3l2-q1",
