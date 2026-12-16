@@ -1,8 +1,9 @@
 # Gamification Plan
 
-Status: Draft for review
+Status: Phase 1 done (merged in PR #11). Delivery schedule now lives in
+[implementation_plan.md](implementation_plan.md).
 Owner: Product / Frontend
-Last updated: 13 December 2026
+Last updated: 16 December 2026
 
 ## 1. Why
 
@@ -37,7 +38,7 @@ lessons. Gamification aims to:
 |---|---|---|
 | Journey page | Winding roadmap of the Python course, module banners, node states, mascot | 1 |
 | Mascot (Spascle) | SVG character with idle/cheer/think poses and CSS animations | 1 |
-| Stats bar | Streak, XP, crystals, energy | 1 (demo data) → 3 (live) |
+| Stats bar | Streak, XP, crystals (energy removed, D4) | 1 (demo data) → 3 (live) |
 | Level card | Level, title, XP to next level | 1 (demo) → 3 |
 | Daily quests | 3 rotating daily goals with progress | 1 (demo) → 4 |
 | League card | Weekly XP league, promotion/demotion | 1 (teaser) → 5 |
@@ -49,7 +50,11 @@ lessons. Gamification aims to:
 
 ## 4. Phased delivery
 
-### Phase 1: Journey prototype (this branch)
+> Superseded for scheduling by [implementation_plan.md](implementation_plan.md),
+> which splits these phases into milestones M0 to M8. Phase 1 is complete.
+> Phase mapping: 1 → M0/M1, 2 → M2, 3 → M3/M4, 4 → M5/M6, 5 → M7.
+
+### Phase 1: Journey prototype (done, PR #11)
 - Documentation in this folder and agent guides in `.claude/agents/`.
 - `/journey` route with its own app shell (left nav, centre roadmap, right rail).
 - Original mascot as an inline SVG component.
@@ -103,7 +108,10 @@ lessons. Gamification aims to:
 
 1. ~~Mascot name~~ Resolved: the mascot is named **Spascle**.
 2. Should the Journey replace `/learn/python` as the course home, or sit alongside it?
-3. Which OAuth providers matter most to the audience (Google, GitHub, ORCID)?
+   (Decided: alongside, linked both ways. D1.)
+3. Which OAuth providers matter most to the audience (Google, GitHub, ORCID)? (D5)
 4. Is "energy" wanted at all, or only streaks and XP? (Recommendation: start
-   without energy limits; keep the counter as a future idea.)
+   without energy limits; keep the counter as a future idea. Decided: removed from the UI in M1, D4.)
+6. How are exercise passes trusted when code runs in the browser? (D3)
+7. Can signed-out visitors use the Journey? (D2)
 5. Do leagues need institution-level cohorts (for example, a university class)?

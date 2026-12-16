@@ -1,7 +1,8 @@
 # Supabase: Authentication and Gamification Data
 
-Status: Plan (Phase 2–5). Nothing in this document is implemented yet.
-Last updated: 13 December 2026
+Status: Plan (milestones M2 to M7 of [implementation_plan.md](implementation_plan.md)).
+Nothing in this document is implemented yet.
+Last updated: 16 December 2026
 
 Follows `project_directory/CLAUDE.md` §19 (Supabase guidelines). Where this
 document and CLAUDE.md disagree, CLAUDE.md wins.
@@ -146,8 +147,14 @@ Writes go through Postgres functions called from Server Actions:
 --   6. return new stats + any level-up / streak milestone flags
 ```
 
-- Exercise passes are validated server-side (re-run tests, or verify a signed
-  result) before calling `complete_node` for an exercise.
+- Exercise passes: learner code runs in the browser (Pyodide), so the server
+  cannot re-check output today. MVP (decision D3): accept the client-reported
+  pass, with node validation, prerequisites, idempotency and rate limiting in
+  `complete_node`. Before leagues (M7), either verify on a server-side runner
+  or exclude exercise XP from league scores.
+- Step 2 ("validate node exists") needs a `course_nodes` catalogue table,
+  seeded from `data/python-course.ts` and `data/coding-exercises/` by a script
+  (M3). The TypeScript files stay the content source of truth.
 - `revoke execute ... from anon`; grant to `authenticated` only.
 - Server Actions validate input with Zod and check the user with `getClaims()`
   before calling the function.

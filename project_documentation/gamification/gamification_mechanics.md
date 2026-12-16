@@ -1,7 +1,10 @@
 # Gamification Mechanics
 
 Status: Draft. Numbers are starting values to tune after real usage data.
-Last updated: 13 December 2026
+Last updated: 16 December 2026
+Implemented so far: levels (§2) and node states (§9) in TypeScript, for display, with unit tests.
+Everything else is demo data until the milestones in
+[implementation_plan.md](implementation_plan.md).
 
 All values live in code in `project_directory/lib/gamification/` (frontend
 display rules) and, from Phase 3, in Postgres functions (authoritative).
@@ -63,6 +66,8 @@ Crystals fit the materials-science theme (a nod to crystal lattices).
 
 ## 5. Energy
 
+Removed from the UI in M1 (decision D4). Kept here only as a possible future idea.
+
 Recommendation: **do not limit learning**. The energy counter is displayed in
 the prototype only as a design placeholder and should become either:
 - removed, or
@@ -114,5 +119,6 @@ Each lesson, exercise and lab on the Journey is a node:
 | `current` | Next recommended step | Plum coin, pulsing ring, "Start"/"Continue" bubble, Spascle nearby |
 | `available` | Unlocked but not next | Plum outline coin |
 | `locked` | Prerequisites not done | Grey coin with lock icon, not clickable as a link |
+| `coming-soon` | Content not written yet | Dashed outline coin with hourglass. Never `current`; skipped so it never blocks later steps |
 
 A module's lab node becomes available when all of that module's lessons are complete.
