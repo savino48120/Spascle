@@ -75,6 +75,16 @@ export interface MultipleChoiceExercise {
   explanation: string;
 }
 
+/**
+ * A one-question checkpoint shown between two lesson steps (decision D11), so
+ * learners never read more than two long steps in a row without doing something.
+ */
+export interface LessonCheckpoint {
+  /** Title (heading text) of the step the checkpoint follows. */
+  afterStep: string;
+  question: MultipleChoiceExercise;
+}
+
 export interface LessonContent {
   moduleSlug: string;
   lessonSlug: string;
@@ -83,6 +93,8 @@ export interface LessonContent {
   estimatedMinutes: number;
   blocks: LessonBlock[];
   exercises: MultipleChoiceExercise[];
+  /** Short checks between steps; see `LESSON_STEP_RULES` in lib/lesson-steps.ts for where they are required. */
+  checkpoints?: LessonCheckpoint[];
 }
 
 /**

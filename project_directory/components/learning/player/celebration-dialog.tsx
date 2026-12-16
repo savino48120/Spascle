@@ -1,0 +1,142 @@
+"use client";
+
+import { ArrowRight, Route, Trophy, Zap } from "lucide-react";
+import Link from "next/link";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import type { ReactNode } from "react";
+import { SpascleMascot } from "@/components/gamification/mascot/spascle-mascot";
+import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/lib/constants/routes";
+import { cn } from "@/lib/utils";
+
+const CONFETTI_COLOURS = ["bg-secondary", "bg-node-current", "bg-xp", "bg-crystal", "bg-success", "bg-streak"] as const;
+
+/** Fixed confetti layout so server and client render the same pieces (no Math.random in render). */
+const CONFETTI_PIECES = Array.from({ length: 36 }, (_, pieceIndex) => ({
+  id: pieceIndex,
+  leftPercent: (pieceIndex * 37) % 100,
+  delaySeconds: ((pieceIndex * 7) % 12) / 10,
+  colourClass: CONFETTI_COLOURS[pieceIndex % CONFETTI_COLOURS.length],
+  shapeClass: pieceIndex % 3 === 0 ? "size-2.5 rounded-full" : "h-3.5 w-2 rounded-sm",
+}));
+
+function Confetti() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden">
+      {CONFETTI_PIECES.map((confettiPiece) => (
+        <span
+          key={confettiPiece.id}
+          className={cn("absolute -top-4 animate-confetti", confettiPiece.colourClass, confettiPiece.shapeClass)}
+          style={{ left: `${confettiPiece.leftPercent}%`, animationDelay: `${confettiPiece.delaySeconds}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export interface CelebrationNextStep {
+  href: string;
+  title: string;
+}
+
+interface CelebrationDialogProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  /** e.g. "Lesson complete!" */
+  heading: string;
+  /** What was finished, e.g. the lesson title. */
+  completedTitle: string;
+  xpEarned: number;
+  /** Optional extra achievement line, e.g. the quiz score. */
+  highlight?: string;
+  /** Where "Continue" goes; `null` at the end of the course. */
+  nextStep: CelebrationNextStep | null;
+  /** Server-rendered prompt shown to guests (renders nothing for signed-in learners). */
+  accountPrompt?: ReactNode;
+}
+
+/**
+ * Celebration shown when a lesson or exercise is finished (M3a): Spascle
+ * cheering, confetti, the XP earned and a call to action to continue.
+ * Focus starts on "Continue"; Escape or "Stay here" closes it. Confetti and
+ * motion are skipped under `prefers-reduced-motion`.
+ */
+export function CelebrationDialog({
+  isOpen,
+  onOpenChange,
+  heading,
+  completedTitle,
+  xpEarned,
+  highlight,
+  nextStep,
+  accountPrompt,
+}: CelebrationDialogProps) {
+  return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={onOpenChange}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/50 backdrop-blur-sm" />
+        {isOpen && <Confetti />}
+        <DialogPrimitive.Content
+          className={cn(
+            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 overflow-y-auto",
+            "rounded-3xl border border-border bg-surface px-6 pt-6 pb-5 text-center shadow-2xl sm:px-8",
+          )}
+        >
+          <div className="w-28 animate-pop-in sm:w-36">
+            <SpascleMascot pose="cheer" title="Spascle cheering" className="w-full" />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <DialogPrimitive.Title className="text-h2 text-foreground">{heading}</DialogPrimitive.Title>
+            <DialogPrimitive.Description className="text-body text-foreground-secondary">
+              You finished <strong className="font-semibold text-foreground">{completedTitle}</strong>.
+            </DialogPrimitive.Description>
+          </div>
+
+          <ul className="flex flex-wrap justify-center gap-2">
+            <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-secondary-subtle px-3 py-1.5 text-body-sm font-bold text-secondary-emphasis [animation-delay:0.2s]">
+              <Zap aria-hidden className="size-4 fill-xp text-xp" />+{xpEarned} XP
+            </li>
+            {highlight && (
+              <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-success-subtle px-3 py-1.5 text-body-sm font-bold text-success-emphasis [animation-delay:0.35s]">
+                <Trophy aria-hidden className="size-4" />
+                {highlight}
+              </li>
+            )}
+          </ul>
+
+          {accountPrompt}
+
+          <div className="flex w-full flex-col gap-2">
+            {nextStep ? (
+              <Button asChild size="lg" className="w-full">
+                <Link href={nextStep.href} autoFocus>
+                  Continue
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild size="lg" className="w-full">
+                <Link href={ROUTES.journey} autoFocus>
+                  <Route aria-hidden />
+                  Back to your journey
+                </Link>
+              </Button>
+            )}
+            {nextStep && <p className="text-body-sm text-foreground-muted">Up next: {nextStep.title}</p>}
+            <div className="flex justify-center gap-4">
+              {nextStep && (
+                <Link href={ROUTES.journey} className="text-body-sm font-semibold text-primary-emphasis hover:underline">
+                  Your journey
+                </Link>
+              )}
+              <DialogPrimitive.Close className="text-body-sm font-semibold text-foreground-secondary hover:text-foreground hover:underline">
+                Stay here
+              </DialogPrimitive.Close>
+            </div>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}

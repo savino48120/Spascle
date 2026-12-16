@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-export type SpasclePose = "idle" | "wave";
+export type SpasclePose = "idle" | "wave" | "cheer";
 
 interface SpascleMascotProps {
   pose?: SpasclePose;
@@ -40,6 +40,8 @@ const MASCOT_COLOURS = {
 export function SpascleMascot({ pose = "idle", size, title, isAnimated = true, className }: SpascleMascotProps) {
   const titleId = useId();
   const isWaving = pose === "wave";
+  const isCheering = pose === "cheer";
+  const isRightArmRaised = isWaving || isCheering;
 
   return (
     <svg
@@ -56,7 +58,7 @@ export function SpascleMascot({ pose = "idle", size, title, isAnimated = true, c
       <ellipse cx="100" cy="230" rx="52" ry="7" className="fill-foreground/15" />
 
       <g
-        className={cn("stroke-mascot-outline", isAnimated && "animate-float")}
+        className={cn("stroke-mascot-outline", isAnimated && (isCheering ? "animate-bounce-soft" : "animate-float"))}
         strokeWidth="3"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -81,17 +83,27 @@ export function SpascleMascot({ pose = "idle", size, title, isAnimated = true, c
         <rect x="56" y="178" width="18" height="14" rx="3" fill={MASCOT_COLOURS.coatShade} />
         <path d="M61 178 V169" stroke={MASCOT_COLOURS.pen} strokeWidth="4" />
 
-        {/* Resting arm (viewer's left) */}
-        <path d="M54 160 Q36 176 40 194" fill="none" className="stroke-mascot-outline" strokeWidth="20" />
-        <path d="M54 160 Q36 176 40 194" fill="none" stroke={MASCOT_COLOURS.coat} strokeWidth="14" />
-        <circle cx="40" cy="198" r="8" fill={MASCOT_COLOURS.body} />
+        {/* Left arm (viewer's left): resting, or raised in the cheer pose */}
+        {isCheering ? (
+          <>
+            <path d="M54 160 Q30 144 28 114" fill="none" className="stroke-mascot-outline" strokeWidth="20" />
+            <path d="M54 160 Q30 144 28 114" fill="none" stroke={MASCOT_COLOURS.coat} strokeWidth="14" />
+            <circle cx="28" cy="108" r="8" fill={MASCOT_COLOURS.body} />
+          </>
+        ) : (
+          <>
+            <path d="M54 160 Q36 176 40 194" fill="none" className="stroke-mascot-outline" strokeWidth="20" />
+            <path d="M54 160 Q36 176 40 194" fill="none" stroke={MASCOT_COLOURS.coat} strokeWidth="14" />
+            <circle cx="40" cy="198" r="8" fill={MASCOT_COLOURS.body} />
+          </>
+        )}
 
-        {/* Right arm: waves from the shoulder in the wave pose */}
+        {/* Right arm: raised in the wave and cheer poses, waving only in the wave pose */}
         <g
           className={cn(isWaving && isAnimated && "animate-wave")}
           style={{ transformOrigin: "146px 160px" }}
         >
-          {isWaving ? (
+          {isRightArmRaised ? (
             <>
               <path d="M146 160 Q170 144 172 114" fill="none" className="stroke-mascot-outline" strokeWidth="20" />
               <path d="M146 160 Q170 144 172 114" fill="none" stroke={MASCOT_COLOURS.coat} strokeWidth="14" />
@@ -106,18 +118,29 @@ export function SpascleMascot({ pose = "idle", size, title, isAnimated = true, c
           )}
         </g>
 
-        {/* Face */}
-        <g className={cn(isAnimated && "animate-blink")} style={{ transformOrigin: "100px 112px" }}>
-          <ellipse cx="80" cy="112" rx="13" ry="15" fill="#ffffff" />
-          <ellipse cx="120" cy="112" rx="13" ry="15" fill="#ffffff" />
-          <circle cx="83" cy="115" r="7" fill={MASCOT_COLOURS.eyeInk} stroke="none" />
-          <circle cx="123" cy="115" r="7" fill={MASCOT_COLOURS.eyeInk} stroke="none" />
-          <circle cx="86" cy="111" r="2.5" fill="#ffffff" stroke="none" />
-          <circle cx="126" cy="111" r="2.5" fill="#ffffff" stroke="none" />
-        </g>
+        {/* Face: happy closed eyes and an open smile when cheering */}
+        {isCheering ? (
+          <>
+            <path d="M68 116 Q80 102 92 116" fill="none" strokeWidth="5" />
+            <path d="M108 116 Q120 102 132 116" fill="none" strokeWidth="5" />
+          </>
+        ) : (
+          <g className={cn(isAnimated && "animate-blink")} style={{ transformOrigin: "100px 112px" }}>
+            <ellipse cx="80" cy="112" rx="13" ry="15" fill="#ffffff" />
+            <ellipse cx="120" cy="112" rx="13" ry="15" fill="#ffffff" />
+            <circle cx="83" cy="115" r="7" fill={MASCOT_COLOURS.eyeInk} stroke="none" />
+            <circle cx="123" cy="115" r="7" fill={MASCOT_COLOURS.eyeInk} stroke="none" />
+            <circle cx="86" cy="111" r="2.5" fill="#ffffff" stroke="none" />
+            <circle cx="126" cy="111" r="2.5" fill="#ffffff" stroke="none" />
+          </g>
+        )}
         <ellipse cx="66" cy="134" rx="7" ry="4" fill={MASCOT_COLOURS.blush} stroke="none" />
         <ellipse cx="134" cy="134" rx="7" ry="4" fill={MASCOT_COLOURS.blush} stroke="none" />
-        <path d="M90 136 Q100 146 110 136" fill="none" />
+        {isCheering ? (
+          <path d="M84 132 Q100 158 116 132 Z" fill={MASCOT_COLOURS.eyeInk} />
+        ) : (
+          <path d="M90 136 Q100 146 110 136" fill="none" />
+        )}
 
         {/* Engineer's hard hat */}
         <path d="M46 88 Q46 40 100 38 Q154 40 154 88 Z" fill={MASCOT_COLOURS.hat} />

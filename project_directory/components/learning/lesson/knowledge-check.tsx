@@ -9,20 +9,26 @@ import { cn } from "@/lib/utils";
 import type { MultipleChoiceExercise } from "@/types/lesson";
 import { RichText } from "./rich-text";
 
-interface AnswerState {
+export interface AnswerState {
   selectedOptionId: string | null;
   /** The option that was submitted with "Check answer"; null until checked. */
   checkedOptionId: string | null;
 }
 
-const EMPTY_ANSWER: AnswerState = { selectedOptionId: null, checkedOptionId: null };
+export const EMPTY_ANSWER: AnswerState = { selectedOptionId: null, checkedOptionId: null };
 
 /**
  * Multiple-choice knowledge check, marked in the browser against each
- * exercise's `correctOptionId` (ui_specification §13.2). Answers are not saved
- * because the MVP has no learner accounts.
+ * exercise's `correctOptionId` (ui_specification §13.2). Answers are not saved.
  */
-export function KnowledgeCheck({ exercises }: { exercises: MultipleChoiceExercise[] }) {
+export function KnowledgeCheck({
+  exercises,
+  onFinish,
+}: {
+  exercises: MultipleChoiceExercise[];
+  /** When set, a "Finish lesson" button appears once every question is checked. */
+  onFinish?: (correctCount: number) => void;
+}) {
   const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
 
   const checkedExercises = exercises.filter((exercise) => answers[exercise.id]?.checkedOptionId);
@@ -44,8 +50,7 @@ export function KnowledgeCheck({ exercises }: { exercises: MultipleChoiceExercis
         <MultipleChoiceQuestion
           key={exercise.id}
           exercise={exercise}
-          questionNumber={index + 1}
-          questionCount={exercises.length}
+          label={`Question ${index + 1} of ${exercises.length}`}
           answer={answers[exercise.id] ?? EMPTY_ANSWER}
           onSelect={(optionId) => updateAnswer(exercise.id, { selectedOptionId: optionId })}
           onCheck={() => updateAnswer(exercise.id, { checkedOptionId: answers[exercise.id]?.selectedOptionId ?? null })}
@@ -66,10 +71,17 @@ export function KnowledgeCheck({ exercises }: { exercises: MultipleChoiceExercis
                   ? "Every answer is correct. You're ready for the next lesson."
                   : "Review the explanations above, then retry the questions you missed."}
               </span>
-              <Button size="sm" variant="secondary" onClick={() => setAnswers({})}>
-                <RotateCcw aria-hidden />
-                Start again
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {onFinish && (
+                  <Button size="sm" onClick={() => onFinish(correctCount)}>
+                    Finish lesson
+                  </Button>
+                )}
+                <Button size="sm" variant="secondary" onClick={() => setAnswers({})}>
+                  <RotateCcw aria-hidden />
+                  Start again
+                </Button>
+              </div>
             </AlertDescription>
           </Alert>
         )}
@@ -80,18 +92,18 @@ export function KnowledgeCheck({ exercises }: { exercises: MultipleChoiceExercis
 
 interface MultipleChoiceQuestionProps {
   exercise: MultipleChoiceExercise;
-  questionNumber: number;
-  questionCount: number;
+  /** Shown above the question, e.g. "Question 1 of 3". */
+  label: string;
   answer: AnswerState;
   onSelect: (optionId: string) => void;
   onCheck: () => void;
   onRetry: () => void;
 }
 
-function MultipleChoiceQuestion({
+/** One multiple-choice question with check, feedback and retry. State is owned by the caller. */
+export function MultipleChoiceQuestion({
   exercise,
-  questionNumber,
-  questionCount,
+  label,
   answer,
   onSelect,
   onCheck,
@@ -103,12 +115,10 @@ function MultipleChoiceQuestion({
 
   return (
     <fieldset className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
-      <legend className="sr-only">
-        Question {questionNumber} of {questionCount}
-      </legend>
+      <legend className="sr-only">{label}</legend>
       <div className="flex flex-col gap-1">
         <span aria-hidden className="text-label text-foreground-muted">
-          Question {questionNumber} of {questionCount}
+          {label}
         </span>
         <p className="text-body font-medium text-foreground">
           <RichText text={exercise.question} />

@@ -241,6 +241,26 @@ else:
         text: "With a volume of 0 the program prints a message instead of crashing with a `ZeroDivisionError`. Try it with other values in the Program input box.",
       },
     ],
+    checkpoints: [
+      {
+        afterStep: "The if statement",
+        question: {
+          id: "m4l1-c1",
+          question: "What does this code print?",
+          code: `temperature = 800
+if temperature > 1000:
+    print("Above 1000 °C")
+print("Done")`,
+          options: [
+            { id: "a", text: "Only `Done`" },
+            { id: "b", text: "`Above 1000 °C`, then `Done`" },
+            { id: "c", text: "Nothing" },
+          ],
+          correctOptionId: "a",
+          explanation: "The condition `800 > 1000` is `False`, so the indented line is skipped. The last line isn't indented, so it always runs.",
+        },
+      },
+    ],
     exercises: [
       {
         id: "m4l1-q1",
@@ -511,6 +531,25 @@ for number, sample in enumerate(samples, start=1):
         tone: "tip",
         title: "List comprehensions",
         text: "In scientific code you will often see a compact way to build a list from a loop: `kelvin = [t + 273.15 for t in celsius]`. This is a **list comprehension**. It does the same as creating an empty list and appending inside a `for` loop. Use whichever you find clearer.",
+      },
+    ],
+    checkpoints: [
+      {
+        afterStep: "Looping over items",
+        question: {
+          id: "m4l2-c1",
+          question: "How many lines does this code print?",
+          code: `elements = ["Fe", "Ni", "Cr"]
+for element in elements:
+    print(element)`,
+          options: [
+            { id: "a", text: "1" },
+            { id: "b", text: "3" },
+            { id: "c", text: "4" },
+          ],
+          correctOptionId: "b",
+          explanation: "The loop body runs once for each item in the list, and each `print()` writes one line.",
+        },
       },
     ],
     exercises: [

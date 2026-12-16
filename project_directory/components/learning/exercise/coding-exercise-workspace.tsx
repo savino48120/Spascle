@@ -4,6 +4,7 @@ import { CircleCheck, CircleDashed, Eye, EyeOff, Lightbulb } from "lucide-react"
 import { useId, useState } from "react";
 import { TryItEditor } from "@/components/learning/code-editor/try-it-editor";
 import { RichText } from "@/components/learning/lesson/rich-text";
+import { useReportExerciseSolved } from "@/components/learning/player/exercise-completion";
 import { CodeWindow } from "@/components/shared/code-window";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,8 @@ interface CodingExerciseWorkspaceProps {
 /**
  * Where the learner solves a coding exercise: an editor whose every successful
  * run is checked against the expected output, hints revealed one at a time,
- * and the model solution behind a button. Nothing is saved (no accounts in the MVP).
+ * and the model solution behind a button. Inside the exercise player, a
+ * correct run also reports the exercise as solved.
  */
 export function CodingExerciseWorkspace({ codingExercise }: CodingExerciseWorkspaceProps) {
   const [answerCheck, setAnswerCheck] = useState<AnswerCheck>("unchecked");
@@ -28,6 +30,7 @@ export function CodingExerciseWorkspace({ codingExercise }: CodingExerciseWorksp
   const [isSolutionVisible, setIsSolutionVisible] = useState(false);
   const hintListId = useId();
   const solutionPanelId = useId();
+  const reportExerciseSolved = useReportExerciseSolved();
 
   const hintCount = codingExercise.hints.length;
   const hasMoreHints = revealedHintCount < hintCount;
@@ -39,6 +42,7 @@ export function CodingExerciseWorkspace({ codingExercise }: CodingExerciseWorksp
     }
     const isCorrect = isExpectedOutput(programOutput, codingExercise.expectedOutput, Boolean(codingExercise.stdin));
     setAnswerCheck(isCorrect ? "correct" : "incorrect");
+    if (isCorrect) reportExerciseSolved?.();
   }
 
   return (
