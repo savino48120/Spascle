@@ -2,11 +2,14 @@
 
 Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · Tailwind CSS v4 · TypeScript.
 Design rules come from `../project_documentation/ui_specification.md`.
+Full codebase map and customisation recipes: `../project_documentation/PROJECT_STRUCTURE.md`.
 
 ```bash
 npm run dev     # http://localhost:3000
 npm run build
 npm run lint
+npm run typecheck
+npm test        # Vitest unit tests
 ```
 
 ## Structure
@@ -16,7 +19,8 @@ app/
   layout.tsx            Root layout: fonts, metadata, theme script
   globals.css           Tailwind import + @theme token mapping (the "tailwind config")
   (marketing)/          Public landing page (SCR-001)
-  learn/python/         Learning area: course home, [moduleSlug]/[lessonSlug] lessons, labs placeholder
+  (app)/                Gamified app shell; journey/ roadmap page (demo data)
+  learn/python/         Learning area: course home, [moduleSlug]/[lessonSlug] lessons and labs, …/exercise
 components/
   ui/                   Design-system primitives (Button, IconButton, Container, …)
   layout/               Site header/footer, learning-area shell
@@ -25,13 +29,17 @@ components/
   learning/             code-editor/ (Monaco + Pyodide "Try it hands-on"), context/ (field
                         selectors), lesson/ (blocks, knowledge check), navigation/ (sidebar)
   shared/               Reusable app-wide pieces (CodeWindow, EmptyState, context icons)
-hooks/                  Client hooks (use-theme)
+  gamification/         app-shell/, journey/ (roadmap), mascot/ (Spascle), stats/ (XP, quests, league)
+hooks/                  Client hooks (use-theme, use-learning-preferences)
 lib/
   constants/            routes, site config, scientific contexts
   theme.ts              Theme preference store
+  gamification/         Level curve, roadmap building and layout
+  python-runner.ts      Pyodide worker client; exercise-check.ts compares output
   utils.ts              cn() class merger
-types/                  Content types mirroring database_design.md
-data/                   Static course outline and lesson content (modules 1-4) until the API exists
+services/               Server-side data access for pages (gamification/get-journey-state.ts)
+types/                  Content, lesson and gamification types
+data/                   Static course outline, lessons, coding exercises, demo learner fixture
 public/workers/         Pyodide Web Worker that runs learner code
 styles/tokens.css       Raw design tokens for light and dark themes
 public/images/          Static images
@@ -79,7 +87,10 @@ Always link via `ROUTES` in `lib/constants/routes.ts`.
 | `/` | Landing page |
 | `/learn/python` | Course overview |
 | `/learn/python/[moduleSlug]/[lessonSlug]` | Lesson. All 24 are prerendered; modules 5-7 show "being written" |
+| `/learn/python/[moduleSlug]/lab` | Module lab |
+| `/learn/python/[moduleSlug]/[lessonSlug]/exercise` | Coding exercise |
 | `/learn/python/labs` | Guided labs: coming soon |
+| `/journey` | Gamified roadmap (prototype, demo data, `noindex`) |
 
 ## Running Python in the browser
 

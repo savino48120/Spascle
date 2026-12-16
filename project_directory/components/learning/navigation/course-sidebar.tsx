@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronDown, FlaskConical, SquareTerminal } from "lucide-react";
+import { BookOpen, ChevronDown, FlaskConical, Route, SquareTerminal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -54,6 +54,10 @@ export function CourseSidebar({ publishedLessonKeys, exerciseLessonKeys, onNavig
       <SidebarLink href={ROUTES.python} isActive={pathname === ROUTES.python} onNavigate={onNavigate}>
         <BookOpen aria-hidden className="size-4 shrink-0" />
         Course overview
+      </SidebarLink>
+      <SidebarLink href={ROUTES.journey} isActive={false} onNavigate={onNavigate}>
+        <Route aria-hidden className="size-4 shrink-0" />
+        Your journey
       </SidebarLink>
 
       <ul className="mt-2 flex flex-col gap-1">

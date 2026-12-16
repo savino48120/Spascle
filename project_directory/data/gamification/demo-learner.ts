@@ -10,8 +10,6 @@ export const DEMO_LEARNER_STATS: LearnerStats = {
   crystals: 52,
   currentStreak: 4,
   hasStreakToday: true,
-  energy: 5,
-  maxEnergy: 5,
 };
 
 export const DEMO_COMPLETED_NODE_IDS: readonly string[] = [

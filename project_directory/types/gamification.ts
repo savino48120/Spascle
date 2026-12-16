@@ -8,8 +8,11 @@
 
 export type RoadmapNodeType = "lesson" | "exercise" | "lab";
 
-/** See gamification_mechanics.md §9. */
-export type RoadmapNodeState = "completed" | "current" | "available" | "locked";
+/**
+ * See gamification_mechanics.md §9. `coming-soon` marks a step whose content
+ * isn't written yet: it is never `current` and never blocks the steps after it.
+ */
+export type RoadmapNodeState = "completed" | "current" | "available" | "locked" | "coming-soon";
 
 export interface RoadmapNode {
   /** `module/lesson`, `module/lesson/exercise` or `module/lab`. Matches `lesson_progress.node_slug` later. */
@@ -19,6 +22,8 @@ export interface RoadmapNode {
   title: string;
   href: string;
   xpReward: number;
+  /** Whether the learner has reached this step: completed, current, or a skipped `coming-soon` step before the current one. */
+  isReached: boolean;
 }
 
 export interface RoadmapSection {
@@ -37,8 +42,6 @@ export interface LearnerStats {
   currentStreak: number;
   /** Whether today already counts towards the streak. */
   hasStreakToday: boolean;
-  energy: number;
-  maxEnergy: number;
 }
 
 export type DailyQuestKind = "earn-xp" | "complete-lessons" | "run-code";

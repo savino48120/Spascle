@@ -1,4 +1,4 @@
-import { ArrowRight, Check, FlaskConical } from "lucide-react";
+import { ArrowRight, Check, FlaskConical, Route } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandPattern } from "@/components/shared/brand-pattern";
@@ -39,12 +39,20 @@ export default function PythonCourseHomePage() {
             </div>
           ))}
         </dl>
-        <Button asChild size="lg" isFullWidthOnMobile>
-          <Link href={FIRST_LESSON_HREF}>
-            Start the first lesson
-            <ArrowRight aria-hidden />
-          </Link>
-        </Button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild size="lg" isFullWidthOnMobile>
+            <Link href={FIRST_LESSON_HREF}>
+              Start the first lesson
+              <ArrowRight aria-hidden />
+            </Link>
+          </Button>
+          <Button asChild variant="secondary" size="lg" isFullWidthOnMobile>
+            <Link href={ROUTES.journey}>
+              <Route aria-hidden />
+              View your journey
+            </Link>
+          </Button>
+        </div>
       </header>
 
       <section aria-labelledby="objectives-heading" className="flex flex-col gap-4">
