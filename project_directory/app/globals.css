@@ -199,6 +199,7 @@
   --animate-bounce-soft: bounce-soft 1.4s ease-in-out infinite;
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-flicker: flicker 1.2s ease-in-out infinite alternate;
+  --animate-spin-slow: spin 18s linear infinite;
 
   @keyframes float {
     0%, 100% { transform: translateY(0); }

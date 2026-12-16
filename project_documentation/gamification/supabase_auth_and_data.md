@@ -1,7 +1,8 @@
 # Supabase: Authentication and Gamification Data
 
-Status: Plan (milestones M2 to M7 of [implementation_plan.md](implementation_plan.md)).
-Nothing in this document is implemented yet.
+Status: M2 (auth, profiles) implemented; M3 to M7 planned. See
+[implementation_plan.md](implementation_plan.md) and, for the implemented
+contracts, [api_contracts.md](../api_contracts.md).
 Last updated: 16 December 2026
 
 Follows `project_directory/CLAUDE.md` §19 (Supabase guidelines). Where this
@@ -13,17 +14,24 @@ Packages: `@supabase/supabase-js`, `@supabase/ssr`, `zod` (validation).
 
 ```
 project_directory/
+├── lib/env.ts           # Zod-validated Supabase config (null = accounts off)
 ├── lib/supabase/
-│   ├── client.ts        # createBrowserClient (Client Components)
-│   ├── server.ts        # createServerClient per request (RSC, actions, route handlers)
-│   ├── proxy.ts         # updateSession helper used by proxy.ts
-│   └── admin.ts         # server-only secret-key client; rarely used
-├── proxy.ts             # Next.js 16 session refresh (replaces middleware.ts)
+│   ├── server.ts        # createServerClient per request (RSC, actions, route handlers)   [M2]
+│   ├── proxy.ts         # updateSession helper used by proxy.ts                            [M2]
+│   ├── client.ts        # createBrowserClient, added when a Client Component needs it      [later]
+│   └── admin.ts         # server-only secret-key client, added for M7 cron jobs            [later]
+├── proxy.ts             # Next.js 16 session refresh (replaces middleware.ts)              [M2]
 ├── supabase/
-│   ├── migrations/      # versioned SQL
-│   └── seed.sql         # dev-only data
-└── types/database.types.ts  # generated: supabase gen types typescript
+│   ├── config.jsonc     # local stack: auth settings, email templates                      [M2]
+│   ├── templates/       # confirmation, magic link, recovery emails → /auth/confirm        [M2]
+│   ├── migrations/      # versioned SQL                                                    [M2]
+│   └── tests/           # *.db.test.ts integration tests (npm run test:db)                 [M2]
+└── types/database.types.ts  # generated: npm run db:types                                  [M2]
 ```
+
+Local development: `npm run db:start` (Docker), copy the URL and publishable
+key from `npx supabase status` into `.env.local`, emails appear in Mailpit at
+http://127.0.0.1:54324.
 
 Environment variables (add to `.env.example`):
 
@@ -41,15 +49,17 @@ Validate them at startup with Zod in `lib/env.ts`.
 |---|---|---|
 | Sign up | Email + password, email verification required | `/sign-up` |
 | Sign in | Email + password, or magic link | `/sign-in` |
-| OAuth | Google, GitHub (ORCID later) | `/auth/callback` route handler |
-| Forgot / reset password | Email link → `/auth/reset` | `/forgot-password` |
+| Email links | Token hash verified by `verifyOtp` | `/auth/confirm` route handler |
+| OAuth | Google, GitHub (ORCID later). **Deferred** (D5) | `/auth/callback` route handler, when added |
+| Forgot / reset password | Email link → `/auth/confirm` → `/reset-password` | `/forgot-password` |
 | Sign out | Server action → `supabase.auth.signOut()` → redirect `/` | |
 
 Rules:
 - Server-side identity checks use `supabase.auth.getClaims()`; use `getUser()`
   when a fresh record is required. Never trust `getSession()` alone on the server.
-- Auth forms: shadcn form components, Zod schemas shared between client and
-  server action, rate-limited by Supabase Auth settings.
+- Auth forms: shadcn `Input`/`Label`, `useActionState`, Zod schemas in
+  `lib/validations/auth.ts` enforced by the Server Actions, rate-limited by
+  Supabase Auth settings.
 - Redirect targets after sign-in are validated against an allow-list of
   internal paths (no open redirects).
 
@@ -58,7 +68,8 @@ Rules:
 All tables `snake_case`, RLS **enabled** on every table.
 
 ```sql
--- Phase 2
+-- Phase 2 (implemented: supabase/migrations/20261216000000_create_profiles.sql,
+-- which also adds updated_at, column-level update grants and a time-zone check)
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null check (char_length(display_name) between 2 and 32),

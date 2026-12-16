@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -10,8 +11,12 @@ import { APP_NAV_ITEMS } from "./app-nav-items";
 const NAV_ITEM_CLASSES =
   "flex items-center gap-3 rounded-xl border-2 border-transparent px-3 py-2.5 text-body-sm font-bold tracking-wide uppercase";
 
-/** Desktop app navigation column (≥ lg). Items without a page yet are shown as "Soon". */
-export function AppSidebarNav() {
+/**
+ * Desktop app navigation column (≥ lg). Items without a page yet are shown as "Soon".
+ *
+ * @param accountMenu - Server-rendered account menu (`UserMenu`), shown at the bottom.
+ */
+export function AppSidebarNav({ accountMenu }: { accountMenu?: ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -55,9 +60,12 @@ export function AppSidebarNav() {
           );
         })}
       </ul>
-      <div className="mt-auto flex items-center justify-between rounded-xl border border-border px-3 py-2">
-        <span className="text-label text-foreground-secondary">Theme</span>
-        <ThemeToggle />
+      <div className="mt-auto flex flex-col gap-3">
+        <div className="flex items-center justify-between rounded-xl border border-border px-3 py-2">
+          <span className="text-label text-foreground-secondary">Theme</span>
+          <ThemeToggle />
+        </div>
+        {accountMenu && <div className="flex justify-end px-1">{accountMenu}</div>}
       </div>
     </nav>
   );

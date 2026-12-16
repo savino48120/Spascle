@@ -44,6 +44,16 @@ Google Fonts via next/font (Inter, JetBrains Mono)
   Note:           next/font downloads the fonts at BUILD time and serves them
                   from the app, so browsers do not contact Google at runtime.
 
+Supabase (Auth + Postgres)
+  Used for:       Accounts (sign-up, sign-in, email links) and learner data
+                  (profiles; progress and XP from M3).
+  Called from:    The Next.js server only (Server Actions, route handlers,
+                  proxy.ts). Browsers never call Supabase directly yet.
+  Configured by:  NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  If unavailable: Leaving both variables empty turns accounts off; lessons and
+                  the Journey work as a guest. If Supabase is down, sign-in fails
+                  with a friendly message and pages render as signed out.
+
 
 2. NPM PACKAGES - RUNTIME (shipped to the browser / used by the app)
 --------------------------------------------------------------------
@@ -53,11 +63,16 @@ react                      19.3.0    MIT          UI library
 react-dom                  19.3.0    MIT          React renderer for the browser
 @monaco-editor/react       4.7.0     MIT          React wrapper that loads Monaco from the CDN
 radix-ui                   1.8.1     MIT          Accessible primitives behind the shadcn/ui
-                                                  components: Select, Dialog (Sheet), Tabs, Slot
+                                                  components: Select, Dialog (Sheet), Tabs, Slot,
+                                                  Popover, Label
 class-variance-authority   0.7.1     Apache-2.0   Component variants (Button, Badge, Alert)
 clsx                       2.1.1     MIT          Conditional class names (inside cn())
 tailwind-merge             3.7.0     MIT          Resolves conflicting Tailwind classes (inside cn())
 lucide-react               1.67.0    ISC          Icon set used across the whole UI
+@supabase/supabase-js      2.120.1   MIT          Supabase client (auth, database queries)
+@supabase/ssr              0.12.7    MIT          Cookie-based Supabase sessions for server rendering
+zod                        4.6.7     MIT          Runtime validation (env, auth forms)
+server-only                0.0.1     MIT          Build error if a server module is imported by the client
 
 
 3. NPM PACKAGES - DEVELOPMENT ONLY (build, lint, types, tests)
@@ -68,7 +83,8 @@ tailwindcss                4.3.4     MIT          Utility CSS framework
 typescript                 5.9.3     Apache-2.0   Type checking
 eslint                     9.39.5    MIT          Linting
 eslint-config-next         16.4.5    MIT          Next.js lint rules
-vitest                     5.1.2     MIT          Unit tests (npm test)
+vitest                     5.1.2     MIT          Unit and database tests (npm test, npm run test:db)
+supabase                   3.6.0     MIT          Supabase CLI: local stack, migrations, type generation
 @types/node                24.19.5   MIT          Node.js type definitions
 @types/react               19.3.0    MIT          React type definitions
 @types/react-dom           19.3.0    MIT          React DOM type definitions
@@ -79,7 +95,8 @@ vitest                     5.1.2     MIT          Unit tests (npm test)
 shadcn/ui
   Website:        https://ui.shadcn.com
   How it's used:  Not a dependency. Its component patterns were copied into
-                  components/ui/ (Button, Badge, Card, Tabs, Select, Sheet, Alert)
+                  components/ui/ (Button, Badge, Card, Tabs, Select, Sheet, Alert,
+                  Popover, Input, Label)
                   and restyled with SPASCLE design tokens. components.json lets
                   `npx shadcn add <component>` add more later.
   License:        MIT
@@ -87,6 +104,8 @@ shadcn/ui
 
 5. TOOLS USED DURING DEVELOPMENT (not part of the app)
 ------------------------------------------------------
+Docker                Runs the local Supabase stack (npm run db:start). Includes
+                      Mailpit (http://127.0.0.1:54324), which catches auth emails.
 Python 3 (local)      Used to check that every lesson example prints exactly the
                       output shown in the lesson.
 Google Chrome         Used headless to screenshot pages and to test the code

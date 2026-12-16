@@ -1,33 +1,34 @@
-import {
-  DEMO_COMPLETED_NODE_IDS,
-  DEMO_DAILY_QUESTS,
-  DEMO_LEAGUE_STANDING,
-  DEMO_LEARNER_STATS,
-} from "@/data/gamification/demo-learner";
+import "server-only";
+import { createStarterStats, STARTER_DAILY_QUESTS, STARTER_LEAGUE_STANDING } from "@/data/gamification/starter-learner";
 import { PYTHON_COURSE } from "@/data/python-course";
 import { getExerciseLessonKeys, getPublishedLabModuleSlugs, getPublishedLessonKeys } from "@/lib/course";
 import { buildRoadmapSections } from "@/lib/gamification/roadmap";
+import { getCurrentProfile } from "@/services/profile/get-current-profile";
 import type { JourneyState } from "@/types/gamification";
 
 /**
- * Loads everything the Journey page shows for the current learner.
+ * Loads everything the Journey page shows for the current visitor.
  *
- * Phase 1: returns the demo learner. Phase 3 reads the signed-in learner's
- * progress from Supabase and returns the same `JourneyState` shape.
+ * M2: signed-in learners get their profile name; progress, stats and quests
+ * are still the starter values until M3 to M5 read them from Supabase. The
+ * `JourneyState` shape stays the same, so the UI doesn't change.
  *
- * @returns The learner's stats, roadmap, daily quests and league standing.
+ * @returns The visitor's stats, roadmap, daily quests and league standing.
  */
 export async function getJourneyState(): Promise<JourneyState> {
+  const learnerProfile = await getCurrentProfile();
+
   return {
     courseTitle: PYTHON_COURSE.title,
-    stats: DEMO_LEARNER_STATS,
+    isGuest: !learnerProfile,
+    stats: createStarterStats(learnerProfile?.displayName ?? "Guest"),
     sections: buildRoadmapSections(PYTHON_COURSE, {
-      completedNodeIds: new Set(DEMO_COMPLETED_NODE_IDS),
+      completedNodeIds: new Set(),
       publishedLessonKeys: new Set(getPublishedLessonKeys()),
       exerciseLessonKeys: new Set(getExerciseLessonKeys()),
       publishedLabModuleSlugs: new Set(getPublishedLabModuleSlugs()),
     }),
-    dailyQuests: DEMO_DAILY_QUESTS,
-    league: DEMO_LEAGUE_STANDING,
+    dailyQuests: [...STARTER_DAILY_QUESTS],
+    league: STARTER_LEAGUE_STANDING,
   };
 }

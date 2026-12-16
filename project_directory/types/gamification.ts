@@ -2,7 +2,7 @@
  * Gamification types (project_documentation/gamification/).
  *
  * `JourneyState` is the contract between the data source and the Journey UI:
- * demo data in Phase 1, Supabase in Phase 3. Keep its shape stable so the UI
+ * starter values for new learners, then Supabase from M3. Keep its shape stable so the UI
  * doesn't change when the data source does.
  */
 
@@ -74,6 +74,8 @@ export interface LevelProgress {
 
 export interface JourneyState {
   courseTitle: string;
+  /** Signed out: progress isn't saved, so the page invites the visitor to sign up. */
+  isGuest: boolean;
   stats: LearnerStats;
   sections: RoadmapSection[];
   dailyQuests: DailyQuest[];

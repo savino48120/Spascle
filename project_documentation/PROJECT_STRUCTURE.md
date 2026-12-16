@@ -18,7 +18,7 @@ documents in this folder (see §10).
 | UI | React 19, Tailwind CSS v4, shadcn/ui primitives (Radix via `radix-ui`), Lucide icons |
 | Language | TypeScript (strict) |
 | Code execution | Pyodide 314 in a Web Worker: learner Python runs in the browser |
-| Backend | None yet. Supabase (Auth + Postgres + RLS) is planned, see `gamification/implementation_plan.md` |
+| Backend | Supabase: Auth and Postgres with RLS (`profiles` so far). Local stack via Docker; see `gamification/supabase_auth_and_data.md` |
 | Content | Static TypeScript files in `project_directory/data/` |
 | Tests | Vitest, co-located `*.test.ts` (config: `vitest.config.mts`) |
 | CI | GitHub Actions: lint, type check, unit tests, build on every PR and on pushes to `main`/`develop` |
@@ -31,6 +31,9 @@ npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck  # next typegen && tsc --noEmit
 npm test           # Vitest unit tests
+npm run db:start   # local Supabase (Docker); db:stop, db:reset
+npm run db:types   # regenerate types/database.types.ts after a migration
+npm run test:db    # database integration tests (needs db:start)
 npm run build
 ```
 
@@ -59,7 +62,9 @@ project_directory/
 ├── data/                 Static course content and demo fixtures. See §5
 ├── hooks/                Client hooks (theme, learning preferences)
 ├── lib/                  Pure helpers, constants and browser utilities. See §6
-├── services/             Data-access layer the pages call. See §6.3
+├── services/             Data access and Server Actions the pages call. See §6.3
+├── supabase/             Local config, email templates, migrations, DB tests. See §6.5
+├── proxy.ts              Refreshes the auth session on each request
 ├── types/                Shared TypeScript types. See §6.4
 ├── styles/tokens.css     Raw design tokens, light + dark. See §7
 ├── public/               Static files: images, Pyodide worker
@@ -72,9 +77,8 @@ project_directory/
 └── eslint.config.mjs     Lint rules
 ```
 
-Planned additions (not created yet, see the implementation plan):
-`lib/supabase/`, `proxy.ts`, `supabase/migrations/`, `types/database.types.ts`,
-`lib/env.ts`, `lib/validations/`, Playwright end-to-end tests.
+Planned additions: a browser Supabase client when a Client Component needs
+one, an admin client for scheduled jobs (M7), Playwright end-to-end tests (M8).
 
 ---
 
@@ -85,7 +89,9 @@ Two route groups give two different shells without affecting URLs.
 | URL | File | Shell | Notes |
 |---|---|---|---|
 | `/` | `app/(marketing)/page.tsx` | Marketing (`(marketing)/layout.tsx`: landing header + footer) | Landing page (SCR-001) |
-| `/journey` | `app/(app)/journey/page.tsx` | Gamified app shell (`(app)/layout.tsx`: sidebar on `lg+`, bottom tab bar below) | Roadmap, stats, quests. Demo data, `noindex` |
+| `/journey` | `app/(app)/journey/page.tsx` | Gamified app shell (`(app)/layout.tsx`: sidebar on `lg+`, bottom tab bar below) | Roadmap, stats, quests. Starter values until M3; guests see a sign-up prompt. `noindex` |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | `app/(auth)/*/page.tsx` | Auth shell (`(auth)/layout.tsx`: full-page plum lattice background; on `lg+` the illustration on the left and decorations behind a frosted-glass form card on the right; background and form only below `lg`) | Forms post to Server Actions in `services/auth/actions.ts` |
+| `/auth/confirm` | `app/auth/confirm/route.ts` | Route handler | Verifies email links, then redirects |
 | `/learn/python` | `app/learn/python/page.tsx` | Learning shell (`learn/python/layout.tsx`) | Course overview |
 | `/learn/python/[moduleSlug]/[lessonSlug]` | `.../[lessonSlug]/page.tsx` | Learning | Lesson, or the module lab when `lessonSlug === "lab"` (`LAB_SLUG`) |
 | `/learn/python/[moduleSlug]/[lessonSlug]/exercise` | `.../exercise/page.tsx` | Learning | Coding exercise after a lesson |
@@ -127,6 +133,7 @@ Route-local components sit next to their page when only that route uses them
 | `gamification/journey/` | Roadmap | `journey-roadmap`, `roadmap-node`, `module-banner`, `jump-to-current-button` |
 | `gamification/mascot/` | Spascle mascot (inline SVG, poses) | `spascle-mascot` |
 | `gamification/stats/` | Stat widgets | `stats-bar`, `level-card`, `daily-quests-card`, `league-card`, `progress-bar` |
+| `auth/` | Auth forms and account menu | `sign-in-form`, `sign-up-form`, `forgot-password-form`, `reset-password-form`, `form-field`, `form-message`, `submit-button`, `auth-card`, `auth-showcase` (`AuthBackdrop`, `AuthIllustration`, `AuthFormDecorations`), `user-menu` (server; wrap in `Suspense`) |
 
 Server vs client: components are Server Components unless they start with
 `"use client"`. Interactive leaves (editors, toggles, popovers, the
@@ -142,7 +149,7 @@ jump-to-current button) are client components; pages and layouts stay on the ser
 | `lessons/module-*.ts`, `lessons/index.ts` | Lesson bodies as typed blocks; `getLessonContent()` looks them up |
 | `coding-exercises/module-*.ts`, `index.ts` | Exercises: starter code, expected output, variants; `getCodingExercise()` |
 | `context-examples.ts` | Per-field code examples (materials science, chemistry, ...) |
-| `gamification/demo-learner.ts` | **Demo only.** Fake learner stats, completed nodes, quests, league. Removed once Supabase progress is live |
+| `gamification/starter-learner.ts` | Starter stats, quests and league for learners with no saved progress (guests and new accounts) |
 
 `lib/course.ts` derives lookups from these (`findLessonLocation`,
 `getExerciseLessonKeys`, `getPublishedLessonKeys`, static params).
@@ -167,6 +174,11 @@ jump-to-current button) are client components; pages and layouts stay on the ser
 | `gamification/levels.ts` | Level curve and titles: `getLevelProgress(totalXp)` |
 | `gamification/roadmap.ts` | `buildRoadmapSections` (node states incl. `coming-soon`), `hasCompletedCourse`, `findActiveSection`, `layoutRoadmapTrack` (winding path geometry), `NODE_XP_REWARD`. Tests in `roadmap.test.ts` |
 | `utils.ts` | `cn()` class merger |
+| `env.ts` | `getSupabaseConfig()`: validated Supabase settings, or `null` when accounts are off |
+| `supabase/server.ts`, `supabase/proxy.ts` | Per-request server client; session refresh for `proxy.ts` |
+| `auth/redirect.ts` | `getSafeRedirectPath`: allow-list for post-auth redirects (open-redirect guard) |
+| `auth/form-state.ts` | `AuthFormState` returned by auth actions |
+| `validations/auth.ts` | Zod schemas for every auth form |
 
 ### 6.2 `hooks/`
 
@@ -179,7 +191,10 @@ Server-side functions that pages call to get data. A page never reads
 
 | File | Returns |
 |---|---|
-| `gamification/get-journey-state.ts` | `JourneyState` for `/journey`. Today: demo data. Later: Supabase, **same return type**, so the UI does not change |
+| `gamification/get-journey-state.ts` | `JourneyState` for `/journey`: profile name and guest flag now, progress from M3, **same return type** |
+| `auth/get-current-user.ts` | `getCurrentUser()`: verified user from `getClaims()`, memoised per request |
+| `auth/actions.ts` | Auth Server Actions (`"use server"`): sign up/in/out, magic link, password reset. Contracts in `api_contracts.md` |
+| `profile/get-current-profile.ts` | `getCurrentProfile()`: the learner's `profiles` row |
 
 ### 6.4 `types/`
 
@@ -188,6 +203,16 @@ Server-side functions that pages call to get data. A page never reads
 | `content.ts` | Course, module, lesson outline |
 | `lesson.ts` | Lesson blocks, exercises, context examples |
 | `gamification.ts` | `JourneyState` (the UI contract), `RoadmapNode`, `LearnerStats`, `DailyQuest`, `LeagueStanding`, `LevelProgress` |
+| `database.types.ts` | **Generated** by `npm run db:types`. Never edit by hand |
+
+### 6.5 `supabase/`
+
+| Path | Purpose |
+|---|---|
+| `config.jsonc` | Local stack settings (auth rules, redirect URLs, email templates). Mirror changes in the hosted dashboard |
+| `templates/*.html` | Confirmation, magic-link and recovery emails; all link to `/auth/confirm` |
+| `migrations/*.sql` | Schema, RLS and functions, applied in filename order |
+| `tests/*.db.test.ts` | Integration tests against the local stack; `local-supabase.ts` reads keys from `supabase status` |
 
 ---
 
@@ -221,6 +246,7 @@ The utility cheat sheet is in `project_directory/README.md`.
 | Change level curve or titles | `lib/gamification/levels.ts` and `gamification_mechanics.md` §2 |
 | Change roadmap shape (spacing, wave) | `ROADMAP_TRACK` and `layoutRoadmapTrack` in `lib/gamification/roadmap.ts` |
 | Change node look per state | `components/gamification/journey/roadmap-node.tsx` (+ node tokens) |
+| Change the auth pages' illustration | `components/auth/auth-showcase.tsx` (background lattices, left illustration and copy, shapes behind the form); glass card in `auth-card.tsx` |
 | Change the mascot | `components/gamification/mascot/spascle-mascot.tsx`; keep the props in `mascot_specification.md` |
 | Change demo learner data | `data/gamification/demo-learner.ts` |
 | Add a shadcn component | `npx shadcn add <name>` (no overwrite), then restyle with tokens |
@@ -228,6 +254,11 @@ The utility cheat sheet is in `project_directory/README.md`.
 | Toggle a site feature flag | `lib/constants/site.ts` |
 | Add an external package or CDN | Install, then record it in `EXTERNAL_TOOLS.txt` |
 | Add a unit test | `something.test.ts` next to the file it tests; run `npm test` |
+| Change the database | New file in `supabase/migrations/` (`npx supabase migration new <name>`), `npm run db:reset`, `npm run db:types`, add a test in `supabase/tests/` |
+| Change auth rules (password length, confirmations) | `supabase/config.jsonc` + the hosted dashboard, and `lib/validations/auth.ts` |
+| Change an auth email | `supabase/templates/` + the hosted dashboard |
+| Allow a new post-sign-in destination | `ALLOWED_REDIRECT_PREFIXES` in `lib/auth/redirect.ts` (+ its test) |
+| Show the account menu somewhere new | Render `<UserMenu />` inside `<Suspense fallback={<UserMenuFallback />}>` |
 
 ---
 
@@ -257,7 +288,7 @@ The utility cheat sheet is in `project_directory/README.md`.
 | `information_architecture.md` | Site map, navigation, user flows |
 | `ux_specification.md`, `ui_specification.md` | Experience and visual design system |
 | `database_design.md` | Content data model (courses, lessons, exercises, labs) |
-| `api_contracts.md` | Empty. To be written alongside the Supabase milestones |
+| `api_contracts.md` | Server Actions, route handlers and database access rules |
 | `gamification/README.md` | Index of the gamification documents |
 | `gamification/implementation_plan.md` | **Milestone plan for building the gamification for real** |
 | `PROJECT_STRUCTURE.md` | This file |

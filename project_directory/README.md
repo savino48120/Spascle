@@ -10,6 +10,8 @@ npm run build
 npm run lint
 npm run typecheck
 npm test        # Vitest unit tests
+npm run db:start   # local Supabase in Docker (accounts); see below
+npm run test:db    # database tests against the local Supabase
 ```
 
 ## Structure
@@ -97,3 +99,15 @@ Always link via `ROUTES` in `lib/constants/routes.ts`.
 There is no backend yet. Code runs in the learner's browser with Pyodide in a module Web Worker
 (`public/workers/python-worker.js`, driven by `lib/python-runner.ts`). Runs stop after 10 seconds.
 Lesson content lives in `data/lessons/`. See `EXTERNAL_TOOLS.txt` for every external package and CDN.
+
+## Accounts (Supabase)
+
+Accounts are optional in development. With no Supabase variables set, the app runs in guest mode.
+
+1. Start Docker, then `npm run db:start`. The first run downloads the images.
+2. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from `npx supabase status`.
+3. Sign-up and password emails arrive in Mailpit: http://127.0.0.1:54324.
+
+After changing a migration in `supabase/migrations/`: `npm run db:reset`, then `npm run db:types`.
+Details: `../project_documentation/gamification/supabase_auth_and_data.md` and `../project_documentation/api_contracts.md`.

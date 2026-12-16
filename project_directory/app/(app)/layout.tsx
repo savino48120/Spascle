@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { UserMenu, UserMenuFallback } from "@/components/auth/user-menu";
 import { AppSidebarNav } from "@/components/gamification/app-shell/app-sidebar-nav";
 import { MobileTabBar } from "@/components/gamification/app-shell/mobile-tab-bar";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -12,7 +14,13 @@ export default function GamifiedAppLayout({ children }: LayoutProps<"/">) {
       <SkipLink />
       <div className="flex flex-1">
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r-2 border-border bg-surface lg:block">
-          <AppSidebarNav />
+          <AppSidebarNav
+            accountMenu={
+              <Suspense fallback={<UserMenuFallback />}>
+                <UserMenu />
+              </Suspense>
+            }
+          />
         </aside>
         <div className="min-w-0 flex-1 pb-20 lg:pb-0">{children}</div>
       </div>
