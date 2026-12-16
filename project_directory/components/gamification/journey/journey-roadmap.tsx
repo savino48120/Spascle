@@ -1,6 +1,6 @@
 import { Trophy } from "lucide-react";
 import { SpascleMascot } from "@/components/gamification/mascot/spascle-mascot";
-import { layoutRoadmapTrack, ROADMAP_TRACK } from "@/lib/gamification/roadmap";
+import { hasCompletedCourse, layoutRoadmapTrack, ROADMAP_TRACK } from "@/lib/gamification/roadmap";
 import { cn } from "@/lib/utils";
 import type { RoadmapSection } from "@/types/gamification";
 import { RoadmapNode } from "./roadmap-node";
@@ -31,7 +31,7 @@ function SectionTrack({ section }: { section: RoadmapSection }) {
         fill="none"
       >
         {trackLayout.trailSegments.map((segmentPath, gapIndex) => {
-          const isTravelled = section.nodes[gapIndex + 1].state !== "locked";
+          const isTravelled = section.nodes[gapIndex + 1].isReached;
           return (
             <path
               key={segmentPath}
@@ -84,7 +84,7 @@ function SectionTrack({ section }: { section: RoadmapSection }) {
  * module, ending with a trophy (journey_page_ui_spec.md §4).
  */
 export function JourneyRoadmap({ sections }: { sections: RoadmapSection[] }) {
-  const isCourseComplete = sections.every((section) => section.completedNodeCount === section.nodes.length);
+  const isCourseComplete = hasCompletedCourse(sections);
 
   return (
     <div className="flex flex-col gap-8 pb-12">

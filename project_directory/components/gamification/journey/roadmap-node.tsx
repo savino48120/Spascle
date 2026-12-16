@@ -1,7 +1,7 @@
 "use client";
 
 import { cva } from "class-variance-authority";
-import { BookOpen, Check, Code, FlaskConical, Lock, Star, Zap } from "lucide-react";
+import { BookOpen, Check, Code, FlaskConical, Hourglass, Lock, Star, Zap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ const coinVariants = cva(
         current: "bg-node-current text-white shadow-node-current",
         available: "border-4 border-node-current bg-surface text-primary-emphasis shadow-node-current",
         locked: "bg-node-locked text-node-locked-foreground shadow-node-locked",
+        "coming-soon": "border-4 border-dashed border-node-locked-shadow bg-surface text-node-locked-foreground",
       },
     },
   },
@@ -39,6 +40,7 @@ const STATE_LABEL: Record<RoadmapNodeState, string> = {
   current: "up next",
   available: "available",
   locked: "locked",
+  "coming-soon": "coming soon",
 };
 
 /** Icon on the coin: the state wins over the step type. */
@@ -46,6 +48,7 @@ function CoinIcon({ roadmapNode }: { roadmapNode: RoadmapNodeData }) {
   const iconProps = { "aria-hidden": true, strokeWidth: 3 } as const;
   if (roadmapNode.state === "completed") return <Check {...iconProps} />;
   if (roadmapNode.state === "locked") return <Lock {...iconProps} />;
+  if (roadmapNode.state === "coming-soon") return <Hourglass {...iconProps} />;
   if (roadmapNode.state === "current" && roadmapNode.type === "lesson") return <Star {...iconProps} />;
 
   const { Icon: TypeIcon } = NODE_TYPE_META[roadmapNode.type];
@@ -60,12 +63,12 @@ interface RoadmapNodeProps {
 
 /**
  * One "coin" on the Journey roadmap. Opens a popover with the step's details
- * and a Start/Review link; locked steps explain how to unlock them instead.
+ * and a Start/Review link; locked and coming-soon steps explain why they
+ * can't be started instead.
  */
 export function RoadmapNode({ roadmapNode, nodeIndex }: RoadmapNodeProps) {
   const { label: typeLabel } = NODE_TYPE_META[roadmapNode.type];
   const isCurrent = roadmapNode.state === "current";
-  const isLocked = roadmapNode.state === "locked";
 
   return (
     <div className="relative animate-pop-in" style={{ animationDelay: `${nodeIndex * 45}ms` }}>
@@ -103,12 +106,22 @@ export function RoadmapNode({ roadmapNode, nodeIndex }: RoadmapNodeProps) {
             </div>
             <p className="text-h4 text-foreground">{roadmapNode.title}</p>
 
-            {isLocked ? (
+            {roadmapNode.state === "locked" ? (
               <>
                 <p className="text-body-sm text-foreground-secondary">Finish the steps before this one to unlock it.</p>
                 <Button disabled className="w-full">
                   <Lock aria-hidden />
                   Locked
+                </Button>
+              </>
+            ) : roadmapNode.state === "coming-soon" ? (
+              <>
+                <p className="text-body-sm text-foreground-secondary">
+                  This step is still being written. Carry on with the next one; it won&apos;t hold you back.
+                </p>
+                <Button disabled className="w-full">
+                  <Hourglass aria-hidden />
+                  Coming soon
                 </Button>
               </>
             ) : (

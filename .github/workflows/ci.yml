@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, type check and build
+    name: Lint, type check, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -42,6 +42,9 @@ jobs:
 
       - name: Type check
         run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build
         run: npm run build

@@ -1,6 +1,6 @@
 SPASCLE FRONTEND - EXTERNAL TOOLS AND SERVICES
 ==============================================
-Last updated: 3 November 2026
+Last updated: 16 December 2026
 
 Everything the frontend depends on that was not written for this project.
 Update this file whenever a package, CDN or external service is added or removed.
@@ -60,7 +60,7 @@ tailwind-merge             3.7.0     MIT          Resolves conflicting Tailwind 
 lucide-react               1.67.0    ISC          Icon set used across the whole UI
 
 
-3. NPM PACKAGES - DEVELOPMENT ONLY (build, lint, types)
+3. NPM PACKAGES - DEVELOPMENT ONLY (build, lint, types, tests)
 -------------------------------------------------------
 Package                    Version   License      Purpose
 tailwindcss                4.3.4     MIT          Utility CSS framework
@@ -68,7 +68,8 @@ tailwindcss                4.3.4     MIT          Utility CSS framework
 typescript                 5.9.3     Apache-2.0   Type checking
 eslint                     9.39.5    MIT          Linting
 eslint-config-next         16.4.5    MIT          Next.js lint rules
-@types/node                20.19.43  MIT          Node.js type definitions
+vitest                     5.1.2     MIT          Unit tests (npm test)
+@types/node                24.19.5   MIT          Node.js type definitions
 @types/react               19.3.0    MIT          React type definitions
 @types/react-dom           19.3.0    MIT          React DOM type definitions
 

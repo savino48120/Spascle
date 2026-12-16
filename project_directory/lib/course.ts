@@ -134,4 +134,12 @@ export function getPublishedLessonKeys(): string[] {
   );
 }
 
+/**
+ * Slugs of modules whose guided lab is written. Every lab is still a
+ * placeholder (lab-view.tsx); add a module's slug here when its lab ships.
+ */
+export function getPublishedLabModuleSlugs(): string[] {
+  return [];
+}
+
 export const FIRST_LESSON_HREF = toLessonLink(ORDERED_LESSONS[0]).href;

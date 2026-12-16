@@ -1,3 +1,4 @@
+import { Route } from "lucide-react";
 import Link from "next/link";
 import { GlobalContextSelect } from "@/components/learning/context/global-context-select";
 import { MobileCourseNav } from "@/components/learning/navigation/mobile-course-nav";
@@ -8,7 +9,7 @@ import { SiteLogo } from "./site-logo";
 
 /**
  * Compact learning-area header (ui_specification §8.3): brand, current course,
- * global scientific-context selector and theme switcher.
+ * a link to the Journey, global scientific-context selector and theme switcher.
  */
 export function LearningHeader({
   publishedLessonKeys,
@@ -30,6 +31,13 @@ export function LearningHeader({
           {PYTHON_COURSE.title}
         </Link>
         <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
+          <Link
+            href={ROUTES.journey}
+            className="hidden shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-body-sm font-medium text-foreground-secondary hover:bg-surface-secondary hover:text-primary-emphasis md:flex"
+          >
+            <Route aria-hidden className="size-4" />
+            Journey
+          </Link>
           <GlobalContextSelect />
           <ThemeToggle />
         </div>

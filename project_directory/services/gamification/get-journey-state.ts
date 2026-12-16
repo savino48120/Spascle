@@ -5,7 +5,7 @@ import {
   DEMO_LEARNER_STATS,
 } from "@/data/gamification/demo-learner";
 import { PYTHON_COURSE } from "@/data/python-course";
-import { getExerciseLessonKeys } from "@/lib/course";
+import { getExerciseLessonKeys, getPublishedLabModuleSlugs, getPublishedLessonKeys } from "@/lib/course";
 import { buildRoadmapSections } from "@/lib/gamification/roadmap";
 import type { JourneyState } from "@/types/gamification";
 
@@ -21,11 +21,12 @@ export async function getJourneyState(): Promise<JourneyState> {
   return {
     courseTitle: PYTHON_COURSE.title,
     stats: DEMO_LEARNER_STATS,
-    sections: buildRoadmapSections(
-      PYTHON_COURSE,
-      new Set(DEMO_COMPLETED_NODE_IDS),
-      new Set(getExerciseLessonKeys()),
-    ),
+    sections: buildRoadmapSections(PYTHON_COURSE, {
+      completedNodeIds: new Set(DEMO_COMPLETED_NODE_IDS),
+      publishedLessonKeys: new Set(getPublishedLessonKeys()),
+      exerciseLessonKeys: new Set(getExerciseLessonKeys()),
+      publishedLabModuleSlugs: new Set(getPublishedLabModuleSlugs()),
+    }),
     dailyQuests: DEMO_DAILY_QUESTS,
     league: DEMO_LEAGUE_STANDING,
   };

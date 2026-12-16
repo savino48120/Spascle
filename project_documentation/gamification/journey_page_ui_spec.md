@@ -1,8 +1,9 @@
 # Journey Page: UI Specification
 
 Route: `/journey` (route group `app/(app)/`)
-Status: Phase 1 prototype with demo data
-Last updated: 13 December 2026
+Status: Phase 1 prototype with demo data (merged). Live data arrives in M3/M4 of
+[implementation_plan.md](implementation_plan.md); energy was removed in M1 (D4); unwritten steps show as `coming-soon` nodes.
+Last updated: 16 December 2026
 
 ## 1. Purpose
 

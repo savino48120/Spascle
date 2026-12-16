@@ -9,25 +9,35 @@ export const NODE_XP_REWARD: Record<RoadmapNodeType, number> = {
   lab: 40,
 };
 
-type UnplacedNode = Omit<RoadmapNode, "state">;
+type UnplacedNode = Omit<RoadmapNode, "state" | "isReached"> & { isPublished: boolean };
+
+export interface RoadmapProgress {
+  /** Node ids the learner has finished. */
+  completedNodeIds: ReadonlySet<string>;
+  /** `module/lesson` keys of lessons whose content is written. */
+  publishedLessonKeys: ReadonlySet<string>;
+  /** `module/lesson` keys of lessons that have an exercise. */
+  exerciseLessonKeys: ReadonlySet<string>;
+  /** Slugs of modules whose lab content is written. */
+  publishedLabModuleSlugs: ReadonlySet<string>;
+}
 
 /**
  * Builds the Journey roadmap: each module's lessons, each followed by its
  * exercise when one exists, then the module's lab.
  *
  * Progress is linear: completed nodes stay completed, the first incomplete
- * node is `current`, and everything after it is `locked`.
+ * published node is `current`, and later published nodes are `locked`.
+ * Unpublished nodes are `coming-soon` wherever they are, so unwritten content
+ * never becomes the next step or blocks the steps after it. An exercise is
+ * published when its lesson is.
  *
  * @param course - Course outline.
- * @param completedNodeIds - Node ids the learner has finished.
- * @param exerciseLessonKeys - `module/lesson` keys of lessons that have an exercise.
+ * @param progress - What the learner has done and which content exists.
  * @returns One section per module, in display order.
  */
-export function buildRoadmapSections(
-  course: Course,
-  completedNodeIds: ReadonlySet<string>,
-  exerciseLessonKeys: ReadonlySet<string>,
-): RoadmapSection[] {
+export function buildRoadmapSections(course: Course, progress: RoadmapProgress): RoadmapSection[] {
+  const { completedNodeIds, publishedLessonKeys, exerciseLessonKeys, publishedLabModuleSlugs } = progress;
   let hasPlacedCurrentNode = false;
 
   return [...course.modules]
@@ -35,12 +45,14 @@ export function buildRoadmapSections(
     .map((courseModule) => {
       const unplacedNodes: UnplacedNode[] = courseModule.lessons.flatMap((lesson) => {
         const lessonKey = `${courseModule.slug}/${lesson.slug}`;
+        const isPublished = publishedLessonKeys.has(lessonKey);
         const lessonNode: UnplacedNode = {
           id: lessonKey,
           type: "lesson",
           title: lesson.title,
           href: ROUTES.lesson(courseModule.slug, lesson.slug),
           xpReward: NODE_XP_REWARD.lesson,
+          isPublished,
         };
         if (!exerciseLessonKeys.has(lessonKey)) return [lessonNode];
 
@@ -52,6 +64,7 @@ export function buildRoadmapSections(
             title: `Exercise: ${lesson.title}`,
             href: ROUTES.exercise(courseModule.slug, lesson.slug),
             xpReward: NODE_XP_REWARD.exercise,
+            isPublished,
           },
         ];
       });
@@ -63,16 +76,18 @@ export function buildRoadmapSections(
           title: `Lab: ${courseModule.title}`,
           href: ROUTES.lab(courseModule.slug),
           xpReward: NODE_XP_REWARD.lab,
+          isPublished: publishedLabModuleSlugs.has(courseModule.slug),
         });
       }
 
-      const nodes: RoadmapNode[] = unplacedNodes.map((unplacedNode) => {
-        if (completedNodeIds.has(unplacedNode.id)) return { ...unplacedNode, state: "completed" };
+      const nodes: RoadmapNode[] = unplacedNodes.map(({ isPublished, ...nodeDetails }) => {
+        if (completedNodeIds.has(nodeDetails.id)) return { ...nodeDetails, state: "completed", isReached: true };
+        if (!isPublished) return { ...nodeDetails, state: "coming-soon", isReached: !hasPlacedCurrentNode };
         if (!hasPlacedCurrentNode) {
           hasPlacedCurrentNode = true;
-          return { ...unplacedNode, state: "current" };
+          return { ...nodeDetails, state: "current", isReached: true };
         }
-        return { ...unplacedNode, state: "locked" };
+        return { ...nodeDetails, state: "locked", isReached: false };
       });
 
       return {
@@ -84,6 +99,13 @@ export function buildRoadmapSections(
         completedNodeCount: nodes.filter((roadmapNode) => roadmapNode.state === "completed").length,
       };
     });
+}
+
+/** Whether every written step is complete (`coming-soon` steps don't count against it). */
+export function hasCompletedCourse(sections: RoadmapSection[]): boolean {
+  return sections.every((section) =>
+    section.nodes.every((roadmapNode) => roadmapNode.state === "completed" || roadmapNode.state === "coming-soon"),
+  );
 }
 
 /** The section holding the current node, or the last section when everything is done. */
