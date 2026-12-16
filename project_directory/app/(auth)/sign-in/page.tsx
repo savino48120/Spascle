@@ -43,7 +43,7 @@ export default function SignInPage(props: PageProps<"/sign-in">) {
       footer={
         <>
           New to SPASCLE?{" "}
-          <Link href={ROUTES.signUp} className="font-semibold text-primary-emphasis hover:underline">
+          <Link href={ROUTES.signUp} className="font-semibold text-on-primary underline underline-offset-4 hover:text-secondary">
             Create an account
           </Link>
         </>

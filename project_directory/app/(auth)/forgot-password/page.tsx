@@ -15,7 +15,7 @@ export default function ForgotPasswordPage() {
       title="Forgot your password?"
       description="Enter your email and we'll send you a link to choose a new one."
       footer={
-        <Link href={ROUTES.signIn} className="font-semibold text-primary-emphasis hover:underline">
+        <Link href={ROUTES.signIn} className="font-semibold text-on-primary underline underline-offset-4 hover:text-secondary">
           Back to sign in
         </Link>
       }

@@ -90,7 +90,7 @@ Two route groups give two different shells without affecting URLs.
 |---|---|---|---|
 | `/` | `app/(marketing)/page.tsx` | Marketing (`(marketing)/layout.tsx`: landing header + footer) | Landing page (SCR-001) |
 | `/journey` | `app/(app)/journey/page.tsx` | Gamified app shell (`(app)/layout.tsx`: sidebar on `lg+`, bottom tab bar below) | Roadmap, stats, quests. Starter values until M3; guests see a sign-up prompt. `noindex` |
-| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | `app/(auth)/*/page.tsx` | Auth shell (`(auth)/layout.tsx`: logo, theme toggle, centred card) | Forms post to Server Actions in `services/auth/actions.ts` |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | `app/(auth)/*/page.tsx` | Auth shell (`(auth)/layout.tsx`: full-page plum lattice background; on `lg+` the illustration on the left and decorations behind a frosted-glass form card on the right; background and form only below `lg`) | Forms post to Server Actions in `services/auth/actions.ts` |
 | `/auth/confirm` | `app/auth/confirm/route.ts` | Route handler | Verifies email links, then redirects |
 | `/learn/python` | `app/learn/python/page.tsx` | Learning shell (`learn/python/layout.tsx`) | Course overview |
 | `/learn/python/[moduleSlug]/[lessonSlug]` | `.../[lessonSlug]/page.tsx` | Learning | Lesson, or the module lab when `lessonSlug === "lab"` (`LAB_SLUG`) |
@@ -133,7 +133,7 @@ Route-local components sit next to their page when only that route uses them
 | `gamification/journey/` | Roadmap | `journey-roadmap`, `roadmap-node`, `module-banner`, `jump-to-current-button` |
 | `gamification/mascot/` | Spascle mascot (inline SVG, poses) | `spascle-mascot` |
 | `gamification/stats/` | Stat widgets | `stats-bar`, `level-card`, `daily-quests-card`, `league-card`, `progress-bar` |
-| `auth/` | Auth forms and account menu | `sign-in-form`, `sign-up-form`, `forgot-password-form`, `reset-password-form`, `form-field`, `form-message`, `submit-button`, `auth-card`, `user-menu` (server; wrap in `Suspense`) |
+| `auth/` | Auth forms and account menu | `sign-in-form`, `sign-up-form`, `forgot-password-form`, `reset-password-form`, `form-field`, `form-message`, `submit-button`, `auth-card`, `auth-showcase` (`AuthBackdrop`, `AuthIllustration`, `AuthFormDecorations`), `user-menu` (server; wrap in `Suspense`) |
 
 Server vs client: components are Server Components unless they start with
 `"use client"`. Interactive leaves (editors, toggles, popovers, the
@@ -246,6 +246,7 @@ The utility cheat sheet is in `project_directory/README.md`.
 | Change level curve or titles | `lib/gamification/levels.ts` and `gamification_mechanics.md` §2 |
 | Change roadmap shape (spacing, wave) | `ROADMAP_TRACK` and `layoutRoadmapTrack` in `lib/gamification/roadmap.ts` |
 | Change node look per state | `components/gamification/journey/roadmap-node.tsx` (+ node tokens) |
+| Change the auth pages' illustration | `components/auth/auth-showcase.tsx` (background lattices, left illustration and copy, shapes behind the form); glass card in `auth-card.tsx` |
 | Change the mascot | `components/gamification/mascot/spascle-mascot.tsx`; keep the props in `mascot_specification.md` |
 | Change demo learner data | `data/gamification/demo-learner.ts` |
 | Add a shadcn component | `npx shadcn add <name>` (no overwrite), then restyle with tokens |
