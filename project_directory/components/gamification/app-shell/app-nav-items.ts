@@ -20,6 +20,6 @@ export const APP_NAV_ITEMS: readonly AppNavItem[] = [
   { key: "practice", label: "Practice", Icon: Dumbbell, href: null, isInTabBar: true },
   { key: "quests", label: "Quests", Icon: Target, href: ROUTES.quests, isInTabBar: true },
   { key: "leagues", label: "Leagues", Icon: Trophy, href: null, isInTabBar: true },
-  { key: "profile", label: "Profile", Icon: UserRound, href: null, isInTabBar: true },
+  { key: "profile", label: "Profile", Icon: UserRound, href: ROUTES.profile, isInTabBar: true },
   { key: "course", label: "Course outline", Icon: BookOpen, href: ROUTES.python, isInTabBar: false },
 ];

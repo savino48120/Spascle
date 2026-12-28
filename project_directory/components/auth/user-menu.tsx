@@ -1,6 +1,7 @@
-import { LogOut, Route } from "lucide-react";
+import { LogOut, Route, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { AccountContextSync } from "@/components/learning/context/account-context-sync";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getSupabaseConfig } from "@/lib/env";
 import { ROUTES } from "@/lib/constants/routes";
@@ -29,6 +30,7 @@ export async function UserMenu({ className }: { className?: string }) {
   const initial = learnerProfile.displayName.charAt(0).toUpperCase();
   return (
     <Popover>
+      <AccountContextSync userId={learnerProfile.userId} accountContext={learnerProfile.scientificContext} />
       <PopoverTrigger
         aria-label={`Account menu for ${learnerProfile.displayName}`}
         className={cn(
@@ -48,6 +50,12 @@ export async function UserMenu({ className }: { className?: string }) {
           <Link href={ROUTES.journey}>
             <Route aria-hidden />
             Your journey
+          </Link>
+        </Button>
+        <Button asChild variant="secondary" className="w-full justify-start">
+          <Link href={ROUTES.profile}>
+            <UserRound aria-hidden />
+            Profile and settings
           </Link>
         </Button>
         <form action={signOut}>

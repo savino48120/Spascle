@@ -104,16 +104,22 @@ Platinum → Titanium → Palladium**.
 - Top 7 promote, bottom 5 demote (none demote from Copper).
 - Learners can opt out of leagues and still keep XP and streaks.
 
-## 8. Achievements (Phase 4)
+## 8. Achievements (built in M6)
 
-| Achievement | Unlock |
-|---|---|
-| First Run | Run your first Python program |
-| Hello, Lab | Complete your first lab |
-| Array Wrangler | Finish the NumPy module |
-| Plot Twist | Make your first Matplotlib chart |
-| Steady Hands | 7-day streak |
-| Unbreakable | 30-day streak |
+| Achievement | Unlock (what the database checks) | Reward |
+|---|---|---|
+| First Run | Run your first Python program (any counted code run) | 5 crystals |
+| Hello, Lab | Complete your first lab (any completed `lab` node) | 20 crystals |
+| Array Wrangler | Finish the NumPy lessons (`scientific-python/array-operations/exercise`, the last NumPy step; roadmap order covers the rest) | 15 crystals |
+| Plot Twist | Draw your first Matplotlib chart (a run reported with a figure) | 10 crystals |
+| Steady Hands | 7-day streak (longest streak, so a broken streak still counts) | 15 crystals |
+| Unbreakable | 30-day streak (longest streak) | 50 crystals |
+
+Each achievement unlocks once and pays its crystals once. Unlocks are derived
+from stored facts, so they are checked after every completion and code run and
+can catch up later (e.g. a learner who reached 7 days before M6 unlocks Steady
+Hands on their next completion). Achievements give crystals, not XP. Hello, Lab
+can't be earned until the first lab is published.
 
 ## 9. Roadmap node states
 

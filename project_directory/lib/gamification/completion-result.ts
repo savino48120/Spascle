@@ -1,7 +1,8 @@
+import { toUnlockedAchievements } from "@/lib/gamification/achievements";
 import { getLevelProgress } from "@/lib/gamification/levels";
 import { toCompletedQuests } from "@/lib/gamification/quests";
 import { getReachedStreakMilestone } from "@/lib/gamification/streaks";
-import type { CompleteNodeResponse } from "@/lib/validations/progress";
+import type { CompleteNodeResponse, SyncAchievementsResponse } from "@/lib/validations/progress";
 import type { NodeCompletionResult, NodeCompletionStatus } from "@/types/progress";
 
 const STATUS_FROM_DATABASE: Record<CompleteNodeResponse["status"], NodeCompletionStatus> = {
@@ -40,6 +41,29 @@ export function toNodeCompletionResult(databaseResponse: CompleteNodeResponse): 
       streakFreezesUsed: databaseResponse.streak_freezes_used,
       isStreakFreezeEarned: databaseResponse.is_streak_freeze_earned,
       questsCompleted: toCompletedQuests(databaseResponse.quests_completed),
+      achievementsUnlocked: [],
+    },
+  };
+}
+
+/**
+ * Adds the achievements a completion unlocked to its reward, with the crystal
+ * total after their rewards. Results without a reward are returned unchanged.
+ *
+ * @param completionResult - From `toNodeCompletionResult`.
+ * @param syncResponse - The validated jsonb from `sync_my_achievements()`.
+ */
+export function withUnlockedAchievements(
+  completionResult: NodeCompletionResult,
+  syncResponse: SyncAchievementsResponse,
+): NodeCompletionResult {
+  if (!completionResult.reward) return completionResult;
+  return {
+    ...completionResult,
+    reward: {
+      ...completionResult.reward,
+      crystals: syncResponse.crystals,
+      achievementsUnlocked: toUnlockedAchievements(syncResponse.achievements_unlocked),
     },
   };
 }

@@ -1,6 +1,6 @@
 # Gamification: Implementation Plan
 
-Status: In progress. M0 to M5 done and merged to `main` (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). Next: M6
+Status: In progress. M0 to M4 live on `main`, with Google and GitHub sign-in and sign-in as the entry point (D12). M5 and M6 done on `feat/gamification` (28 Dec 2026); they reach `main` once their migrations are pushed to the hosted database (§6). Next: M7
 Branch: `feat/gamification` (integration branch; milestones merge into it, then into `main`)
 Last updated: 28 December 2026
 
@@ -241,11 +241,17 @@ Status (28 Dec 2026): done.
 - [x] Celebration lists finished quests and freezes earned or used; the code editor shows "Quest complete" when a run finishes the run-code quest
 - [x] Tests: unit 136, database 41 (no reroll, rewards once, direct writes refused, rate limit, freeze purchase, freeze used on a missed day, kept when not enough, earned on day 7); browser: run-code quest, lesson quest in the celebration, freeze purchase 25 → 5 crystals
 
-### M6: Achievements and profile (M)
+### M6: Achievements and profile (M): done
 
-- `achievements` definitions (seeded) and `user_achievements`; unlocks checked in the award path.
-- `/profile` page: display name, time zone, scientific context (moves the local preference to the account when signed in), stats, badges, league opt-out, account deletion.
-- Unlock toast and badge art in the design system.
+- [x] `achievements` catalogue (in the migration, so production gets it) and `user_achievements`; rewards in crystals (mechanics §8). Titles and descriptions in `lib/gamification/achievements.ts`; a database test keeps both in step.
+- [x] Unlocks derived from stored facts by `sync_achievements()`, called after every award (`completeNode` → `sync_my_achievements()`) and inside `record_code_run(has_figure)`. Safe to repeat; catches up for learners who earned one before M6.
+- [x] `learner_stats.first_figure_at`, set when the editor reports a Matplotlib figure (decision D3, like exercise passes).
+- [x] `/profile` page: header, level and stats (incl. best streak), badges (locked ones visible with their reward), settings form (display name, time zone, default scientific field, league opt-out) and account deletion (type `DELETE`; `delete_my_account()` cascades). Guests see the badges and a sign-in prompt. Loading and error states. "Profile" in the sidebar, tab bar and account menu.
+- [x] Scientific field follows the account: the header select saves it; on a learner's first sign-in on a device a guest choice moves to the account, after that the account wins (`AccountContextSync`).
+- [x] Unlock moments: "Achievement unlocked" pill in the code editor and rows in the celebration dialog; badge art from Lucide icons on medal tiles.
+- [x] Privacy policy: self-service deletion and profile edits.
+
+Verification: 147 unit tests; 51 database tests (catalogue match, each trigger, once-only rewards, rate-limited figure runs, own-rows-only, no learner writes, internal function hidden, deletion removes only the caller and all their rows, guests refused). Browser (production build, local stack): Matplotlib run unlocked First Run and Plot Twist (+15 crystals on the profile); header field saved to the account; settings saved; deletion returned to sign-in with a notice and removed the user.
 
 Done when: each achievement in mechanics §8 unlocks from its real trigger; a user can change and delete their own profile only.
 

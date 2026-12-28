@@ -3,16 +3,26 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ROUTES } from "@/lib/constants/routes";
+import { toUnlockedAchievements } from "@/lib/gamification/achievements";
 import { toCompletedQuests } from "@/lib/gamification/quests";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { completedQuestSchema } from "@/lib/validations/progress";
+import { completedQuestSchema, unlockedAchievementSchema } from "@/lib/validations/progress";
 import { getCurrentUser } from "@/services/auth/get-current-user";
+import type { UnlockedAchievement } from "@/types/gamification";
 import type { CompletedQuest } from "@/types/progress";
 
 const recordCodeRunResponseSchema = z.object({
   status: z.enum(["recorded", "rate_limited"]),
   quests_completed: z.array(completedQuestSchema),
+  achievements_unlocked: z.array(unlockedAchievementSchema),
 });
+
+export interface CodeRunResult {
+  questsCompleted: CompletedQuest[];
+  achievementsUnlocked: UnlockedAchievement[];
+}
+
+const NOTHING_NEW: CodeRunResult = { questsCompleted: [], achievementsUnlocked: [] };
 
 const buyStreakFreezeResponseSchema = z.object({
   status: z.enum(["purchased", "not_enough_crystals", "max_freezes"]),
@@ -29,34 +39,40 @@ export interface BuyStreakFreezeResult {
 }
 
 /**
- * Counts one finished code run towards today's "Run code" quest. Never awards
- * XP; the database counts at most one run every 3 seconds. Guests are ignored.
+ * Counts one finished code run towards today's "Run code" quest and the
+ * First Run and Plot Twist achievements. Never awards XP; the database counts
+ * at most one run every 3 seconds. Guests are ignored.
  *
- * @returns Quests this run finished (usually none).
+ * @param hasFigure - Whether the run drew a Matplotlib figure (reported by the browser, decision D3).
+ * @returns Quests and achievements this run finished (usually none).
  */
-export async function recordCodeRun(): Promise<CompletedQuest[]> {
+export async function recordCodeRun(hasFigure?: unknown): Promise<CodeRunResult> {
   const currentUser = await getCurrentUser();
-  if (!currentUser) return [];
+  if (!currentUser) return NOTHING_NEW;
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return [];
+  if (!supabase) return NOTHING_NEW;
 
-  const { data: databaseResponse, error } = await supabase.rpc("record_code_run");
+  const { data: databaseResponse, error } = await supabase.rpc("record_code_run", { has_figure: hasFigure === true });
   if (error) {
     console.error("[quests] record_code_run failed:", error.code);
-    return [];
+    return NOTHING_NEW;
   }
   const parsedResponse = recordCodeRunResponseSchema.safeParse(databaseResponse);
   if (!parsedResponse.success) {
     console.error("[quests] Unexpected record_code_run response shape");
-    return [];
+    return NOTHING_NEW;
   }
 
-  const questsCompleted = toCompletedQuests(parsedResponse.data.quests_completed);
-  if (questsCompleted.length > 0) {
+  const codeRunResult: CodeRunResult = {
+    questsCompleted: toCompletedQuests(parsedResponse.data.quests_completed),
+    achievementsUnlocked: toUnlockedAchievements(parsedResponse.data.achievements_unlocked),
+  };
+  if (codeRunResult.questsCompleted.length > 0 || codeRunResult.achievementsUnlocked.length > 0) {
     revalidatePath(ROUTES.journey);
     revalidatePath(ROUTES.quests);
+    revalidatePath(ROUTES.profile);
   }
-  return questsCompleted;
+  return codeRunResult;
 }
 
 /**

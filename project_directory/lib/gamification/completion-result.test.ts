@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { completeNodeResponseSchema } from "@/lib/validations/progress";
-import { toNodeCompletionResult } from "./completion-result";
+import { toNodeCompletionResult, withUnlockedAchievements } from "./completion-result";
 
 const baseAward = {
   xp_awarded: 10,
@@ -31,6 +31,7 @@ describe("toNodeCompletionResult", () => {
         streakFreezesUsed: 0,
         isStreakFreezeEarned: false,
         questsCompleted: [],
+        achievementsUnlocked: [],
       },
     });
   });
@@ -74,5 +75,22 @@ describe("toNodeCompletionResult", () => {
     expect(completeNodeResponseSchema.safeParse({ status: "completed" }).success).toBe(false);
     expect(completeNodeResponseSchema.safeParse({ status: "completed", ...baseAward, total_xp: -1 }).success).toBe(false);
     expect(completeNodeResponseSchema.safeParse("completed").success).toBe(false);
+  });
+});
+
+describe("withUnlockedAchievements", () => {
+  it("adds unlocked achievements and the crystal total after their rewards", () => {
+    const completionResult = toNodeCompletionResult(completeNodeResponseSchema.parse({ status: "completed", ...baseAward }));
+    const { reward } = withUnlockedAchievements(completionResult, {
+      achievements_unlocked: [{ slug: "array-wrangler", reward_crystals: 15 }, { slug: "retired-badge", reward_crystals: 5 }],
+      crystals: 21,
+    });
+    expect(reward?.crystals).toBe(21);
+    expect(reward?.achievementsUnlocked).toEqual([{ slug: "array-wrangler", title: "Array Wrangler", rewardCrystals: 15 }]);
+  });
+
+  it("leaves results without a reward unchanged", () => {
+    const lockedResult = toNodeCompletionResult(completeNodeResponseSchema.parse({ status: "locked" }));
+    expect(withUnlockedAchievements(lockedResult, { achievements_unlocked: [], crystals: 3 })).toEqual({ status: "locked" });
   });
 });

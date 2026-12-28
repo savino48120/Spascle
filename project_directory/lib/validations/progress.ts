@@ -17,6 +17,20 @@ export const completedQuestSchema = z.object({
   reward_crystals: z.number().int().positive(),
 });
 
+/** An achievement an action unlocked (`achievements_unlocked` items). */
+export const unlockedAchievementSchema = z.object({
+  slug: z.string().max(40),
+  reward_crystals: z.number().int().nonnegative(),
+});
+
+/** The jsonb returned by `sync_my_achievements()`. */
+export const syncAchievementsResponseSchema = z.object({
+  achievements_unlocked: z.array(unlockedAchievementSchema),
+  crystals: z.number().int().nonnegative(),
+});
+
+export type SyncAchievementsResponse = z.infer<typeof syncAchievementsResponseSchema>;
+
 const awardFieldsSchema = z.object({
   xp_awarded: z.number().int().nonnegative(),
   previous_total_xp: z.number().int().nonnegative(),
