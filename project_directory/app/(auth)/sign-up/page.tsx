@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
+import { ContinueAsGuest } from "@/components/auth/continue-as-guest";
+import { OAuthSignIn } from "@/components/auth/oauth-sign-in";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { ROUTES } from "@/lib/constants/routes";
 import { getCurrentUser } from "@/services/auth/get-current-user";
@@ -15,7 +17,12 @@ export const metadata: Metadata = {
 
 async function SignUpContent() {
   if (await getCurrentUser()) redirect(ROUTES.journey);
-  return <SignUpForm />;
+  return (
+    <>
+      <OAuthSignIn />
+      <SignUpForm />
+    </>
+  );
 }
 
 export default function SignUpPage() {
@@ -35,6 +42,7 @@ export default function SignUpPage() {
       <Suspense fallback={<div className="h-96" aria-hidden />}>
         <SignUpContent />
       </Suspense>
+      <ContinueAsGuest />
     </AuthCard>
   );
 }

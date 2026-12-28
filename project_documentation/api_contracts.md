@@ -1,7 +1,7 @@
 # SPASCLE: API Contracts
 
 Status: Living document. Covers what is implemented; update it in the same PR as any change.
-Last updated: 16 December 2026 (M2: authentication)
+Last updated: 28 December 2026 (M3b: progress; Google and GitHub sign-in)
 
 SPASCLE has no public REST API. The browser talks to the server through
 **Server Actions** (form submissions) and a few **Route Handlers**. The
@@ -47,7 +47,19 @@ rate limits configured in `supabase/config.jsonc`; a rate-limited call returns
 | `sendMagicLink` | `email` | `success`: "If ... has an account..." | never creates accounts |
 | `requestPasswordReset` | `email` | `success`: "If ... has an account..." | |
 | `updatePassword` | `password`, `confirmPassword` (must match) | Redirects to `/journey` | no session: "Your reset link has expired"; `same_password` |
-| `signOut` | none | Signs out this device, redirects to `/` | errors are logged; the redirect still happens |
+| `signOut` | none | Signs out this device, redirects to `/sign-in` | errors are logged; the redirect still happens |
+| `signInWithOAuth` | `provider` (`google` or `github`, `lib/auth/oauth-providers.ts`), optional `next` | Redirects to the provider's consent screen; the provider returns to `/auth/callback`. Creates the account on first use | invalid provider, provider disabled or Supabase error: redirects to `/sign-in?error=oauth-failed` |
+
+`signInWithOAuth` is a plain form action (no `useActionState`). Buttons show
+only for providers Supabase reports as enabled (`GET /auth/v1/settings`, read by
+`getEnabledOAuthProviders()` and cached for a few minutes). Apple is not
+offered: it needs a paid Apple Developer Program membership.
+
+### Progress Server Action (`services/progress/actions.ts`)
+
+| Action | Input | Result (`types/progress.ts`) |
+|---|---|---|
+| `completeNode(nodeId)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise` | `{ status }`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. Revalidates `/journey` when saved |
 
 Redirect allow-list (`lib/auth/redirect.ts`): `/journey`, `/learn...`,
 `/reset-password`. Protocol-relative URLs, backslashes, other hosts and paths
@@ -70,6 +82,18 @@ Target of every auth email (`supabase/templates/*.html`).
 - Success: verifies the token (`verifyOtp`), sets the session cookies, `307` to `next`.
 - Any failure (missing, invalid, expired or reused link): `307` to `/sign-in?error=link-invalid`.
 
+### `GET /auth/callback`
+
+Return address for Google and GitHub sign-in (set by `signInWithOAuth`).
+
+| Query parameter | Rule |
+|---|---|
+| `code` | required, at most 512 characters; exchanged with `exchangeCodeForSession` (PKCE) |
+| `next` | optional; passed through the redirect allow-list |
+
+- Success: sets the session cookies, `307` to `next`.
+- Missing or bad code, or a cancelled consent screen: `307` to `/sign-in?error=oauth-failed`.
+
 ---
 
 ## 4. Server-side reads (not callable from the browser)
@@ -78,7 +102,9 @@ Target of every auth email (`supabase/templates/*.html`).
 |---|---|---|
 | `getCurrentUser()` (`services/auth/`) | `{ id, email } \| null` | Verified with `auth.getClaims()`; memoised per request |
 | `getCurrentProfile()` (`services/profile/`) | `{ userId, email, displayName, timeZone } \| null` | RLS limits the query to the learner's row |
-| `getJourneyState()` (`services/gamification/`) | `JourneyState` (`types/gamification.ts`) | `isGuest` when signed out |
+| `getJourneyState()` (`services/gamification/`) | `JourneyState` (`types/gamification.ts`) | `isGuest` when signed out; roadmap uses saved progress |
+| `getCompletedNodeIds()` (`services/progress/`) | `string[]` | RLS limits rows to the learner; memoised per request |
+| `getEnabledOAuthProviders()` (`services/auth/`) | `OAuthProvider[]` | From Supabase's public settings endpoint; cached (`cacheLife("minutes")`) |
 
 ---
 
@@ -105,4 +131,27 @@ the publishable key is limited by these rules.
 | update | none | own row; only `display_name`, `time_zone`, `scientific_context`, `is_league_opt_out` |
 | delete | none | none (removed with the auth user) |
 
+`handle_new_user()` takes the name from `display_name` (email sign-up), else
+`full_name`, `name` or `user_name` (Google and GitHub), else `Learner`.
+
 Covered by `supabase/tests/profiles.db.test.ts` (`npm run test:db`).
+
+### `public.course_nodes`
+
+Roadmap steps synced from `data/python-course.ts` by `supabase/seeds/course_nodes.sql`
+(regenerate with `npm run db:catalogue`). No access for `anon` or `authenticated`;
+read only by `complete_node()`.
+
+### `public.lesson_progress`
+
+| Operation | `anon` | `authenticated` |
+|---|---|---|
+| select | none | own rows only |
+| insert, update, delete | none | none; written only by `complete_node()` |
+
+### `rpc complete_node(target_node_id text) → text`
+
+Security definer. Rejects signed-out callers (`42501`). Returns `completed`,
+`already_completed`, `unknown_node` (missing or unpublished), `locked` (an
+earlier published node in the course is unfinished) or `rate_limited` (10 new
+completions a minute). Covered by `supabase/tests/lesson-progress.db.test.ts`.

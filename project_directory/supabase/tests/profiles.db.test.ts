@@ -31,6 +31,17 @@ describe("handle_new_user", () => {
     await Promise.all([deleteTestLearner(badLearner), deleteTestLearner(longNameLearner)]);
   });
 
+  it("uses the provider's name for Google and GitHub sign-ins", async () => {
+    const googleLearner = await createTestLearner({ full_name: " Rosalind Franklin ", name: "Rosalind" });
+    const githubLearner = await createTestLearner({ user_name: "dmendeleev", name: "  " });
+    const { data: googleProfile } = await googleLearner.client.from("profiles").select("display_name").single();
+    const { data: githubProfile } = await githubLearner.client.from("profiles").select("display_name").single();
+    expect(googleProfile?.display_name).toBe("Rosalind Franklin");
+    expect(githubProfile?.display_name).toBe("dmendeleev");
+
+    await Promise.all([deleteTestLearner(googleLearner), deleteTestLearner(githubLearner)]);
+  });
+
   it("deletes the profile with the auth user", async () => {
     const shortLivedLearner = await createTestLearner();
     await deleteTestLearner(shortLivedLearner);

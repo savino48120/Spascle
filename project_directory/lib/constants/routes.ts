@@ -2,9 +2,6 @@
  * Central route map. Always link through these so URLs stay consistent
  * when pages are added (information_architecture.md §3–4).
  *
- * Only `home` exists as a page right now; the learning-area routes are
- * referenced from the landing page and will be built later.
- */
 /**
  * Path segment for a module's lab. Labs share the lesson route
  * (`[moduleSlug]/[lessonSlug]`), so no lesson may use this slug.
@@ -12,7 +9,10 @@
 export const LAB_SLUG = "lab";
 
 export const ROUTES = {
+  /** Entry point; redirects to `signIn` (next.config.ts), which sends signed-in learners to `journey`. */
   home: "/",
+  /** Marketing landing page (SCR-001), moved off `/` when sign-in became the entry point. */
+  about: "/about",
   learn: "/learn",
   /** Gamified learning roadmap (gamification/journey_page_ui_spec.md). */
   journey: "/journey",
@@ -23,6 +23,8 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   /** Route handler that verifies email links (supabase/templates/). */
   authConfirm: "/auth/confirm",
+  /** Route handler that finishes Google and GitHub sign-in (OAuth code exchange). */
+  authCallback: "/auth/callback",
   /** Python learning home (SCR-002). */
   python: "/learn/python",
   lesson: (moduleSlug: string, lessonSlug: string) =>

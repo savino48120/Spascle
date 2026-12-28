@@ -1,8 +1,8 @@
 # Gamification: Implementation Plan
 
-Status: In progress. M0 and M1 merged (PR #12), M2 merged (PR #13) into `feat/gamification`. M3a in progress on `feat/gamification-m3-progress`
-Branch: `feat/gamification` (integration branch, not merged to `main` until release)
-Last updated: 16 December 2026
+Status: In progress. M0 to M3b done and merged to `main` (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). Next: M4
+Branch: `feat/gamification` (integration branch; milestones merge into it, then into `main`)
+Last updated: 28 December 2026
 
 This plan turns the Phase 1 prototype into a working feature. It replaces the
 phase list in `gamification_plan.md` §4 as the delivery schedule; the
@@ -52,12 +52,13 @@ All recommendations below were **accepted** by the product owner on
 | D2 | Can guests (signed out) use the Journey? | Yes, read-only preview with demo-free empty progress and a sign-up prompt. Lessons stay fully public (PRD: no paywall on learning) | M1, M2 |
 | D3 | How are exercise passes trusted, given code runs in the browser? | MVP: accept a client-reported pass, but the server validates the node exists, prerequisites are met, it is idempotent (XP once) and rate-limited. Re-evaluate before leagues (M7), where cheating affects others; options then are a server-side runner or excluding exercise XP from league scores | M3 |
 | D4 | Keep "energy"? | Remove it from the UI in M1 (mechanics §5 recommends no learning limits). Keep the field out of `LearnerStats` | M1 |
-| D5 | Auth methods for launch | Email + password and magic link first; Google and GitHub OAuth in the same milestone if the Supabase project is set up for them; ORCID later | M2 |
+| D5 | Auth methods for launch | Email + password and magic link first; Google and GitHub OAuth in the same milestone if the Supabase project is set up for them; ORCID later. **Updated 28 Dec 2026:** Google and GitHub built. Apple dropped for now: it needs a paid Apple Developer Program membership, and only free providers are wanted | M2 |
 | D6 | Keep progress made before signing up? | No (re-confirmed 16 Dec 2026). Guests can use every lesson, exercise and celebration, but nothing is saved; progress starts at sign-up. The celebration screen invites guests to sign up | M3 |
 | D7 | Linear unlocking or free navigation? | Roadmap shows linear "next step", but lessons remain open by URL (learning first). Locked nodes are visual guidance; the server only refuses XP for nodes whose prerequisites are incomplete | M3 |
 | D9 | How do lessons become less text-heavy? (16 Dec 2026) | Redesign the presentation first: a Coddy-inspired lesson player with short steps, a key-points view and code/quiz beside the text. Existing lesson text stays; trimming it is later content work | M3a |
 | D10 | Does the player replace the current lesson and exercise pages? (16 Dec 2026) | Yes, at the **same URLs**. The course overview `/learn/python` stays as the public outline. See §2.1 | M3a |
 | D11 | How do we break up long reading? (16 Dec 2026) | A one-question **checkpoint** after every two reading-heavy steps in a row (no runnable code, or 100+ words). Continue unlocks on the correct answer; learners can retry. Not needed after the final step, which leads into the quick check. Enforced by a content test | M3a |
+| D12 | What is the site's entry point? (28 Dec 2026) | The sign-in page. `/` redirects to `/sign-in`, which sends signed-in learners to `/journey` and offers guests a clear "Continue without an account" (card) and "Continue as guest" (header) to `/journey`. The landing page moves to `/about`, linked from sign-in ("What is SPASCLE?") | M3b |
 | D8 | Supabase projects | One project for development, one for production; local development with `supabase start` (Docker) | M2 |
 
 ### 2.1 Why the player replaces the lesson pages (D10)
@@ -114,7 +115,7 @@ Goal: the prototype is correct and reachable before it gets real data.
 - [x] D4: energy removed from `LearnerStats`, stats bar, demo data and tokens.
 - [x] D1: "Journey" link in the learning header (`md+`), "Your journey" in the course sidebar (also the mobile menu), "View your journey" button on the course overview. The module banner already links back to the outline.
 - [x] "Soon" nav items were already non-focusable `aria-disabled` placeholders; no change needed.
-- [ ] Manual design and accessibility pass in a browser (keyboard path through the roadmap, both themes, 320px). Recommended before M2 starts.
+- [x] Manual pass in a browser (28 Dec 2026): keyboard Tab/Enter through the roadmap with visible focus, light and dark themes, no horizontal overflow at 360px. A full audit with assistive technology stays in M8.
 
 ### M2: Supabase foundation and authentication (L): done
 
@@ -130,15 +131,16 @@ Goal: learners can create an account and sign in. Covers SRS FR-080 to FR-083.
 - [x] Account menu (`UserMenu`) in the learning header, landing header (`sm+`), Journey sidebar and Journey mobile bar.
 - [x] Journey: demo data removed. Guests and new learners see starter values; guests get a "Save your progress" prompt (D2).
 - [x] Contracts in `api_contracts.md`.
-- Deferred: Google and GitHub OAuth (D5; needs provider apps and a callback route), profile editing (M6).
+- [x] Google and GitHub OAuth (28 Dec 2026): `signInWithOAuth` action, `/auth/callback` route (PKCE code exchange), buttons on sign-in and sign-up shown only for providers Supabase reports as enabled, `handle_new_user()` takes the provider's name (migration `20261228000000`). Tested up to the provider's consent screen with a dummy client; a full round trip needs real provider keys.
+- Deferred: profile editing (M6).
 
 Verification:
 - Unit tests: 48 (schemas, redirect allow-list, levels, roadmap).
 - Database tests: 10, `npm run test:db` against the local stack (own-row access, no cross-user reads or writes, protected columns, no insert/delete, time-zone and name validation, sanitised sign-up metadata, cascade delete). Not in CI yet (needs Docker; planned for M8).
 - Manual, production build in Chrome: sign-up validation errors, sign-up, confirmation email (Mailpit), link sign-in, account menu, sign-out, wrong and correct password, `next` redirect. curl: invalid, reused and open-redirect links rejected; signed-in visit to `/sign-in` redirects.
-- Not exercised in the browser: submitting the new-password form after a recovery email (the link handler and the expired-link page were checked).
+- Password reset checked end to end in the browser on 28 Dec 2026 (request, email, link, new password, signed in to the Journey).
 
-**Before deploying:** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel, push the migration to the hosted project (`supabase link`, `supabase db push`), copy the three email templates and the auth settings into the dashboard, and configure SMTP.
+**Before deploying (see also §6):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel, push the migration to the hosted project (`supabase link`, `supabase db push`), copy the three email templates and the auth settings into the dashboard, and configure SMTP.
 
 ### M3a: Lesson player and celebration (L)
 
@@ -189,6 +191,15 @@ Goal: the core loop. Learners complete nodes and the roadmap moves. Covers FR-08
 - Course overview and sidebar show completion ticks.
 
 Done when: completing a node updates the roadmap after reload; calling the action twice records one row; a locked or unknown node is rejected; tests for the action and the function.
+
+Status (28 Dec 2026): done.
+
+- [x] `course_nodes` (seeded by `supabase/seeds/course_nodes.sql`, generated from the outline by `npm run db:catalogue`), `lesson_progress`, `complete_node()`
+- [x] `completeNode` action; lesson and exercise players call it when finished; the celebration says whether progress was saved
+- [x] Journey, course sidebar and mobile nav read real progress; completion ticks
+- [x] Lab "Finish lab": not needed yet, no lab is written (labs are `coming-soon` nodes)
+- [x] Unit tests 120, database tests 22; checked in the browser (sign up, finish a lesson, roadmap moves, row saved once)
+- Known gap until M4: the celebration shows "+10 XP" but the stats bar stays at 0 XP, because XP isn't stored yet
 
 ### M4: XP, levels and streaks, live (M)
 
@@ -244,6 +255,18 @@ Done when: rollover tested on a fixture week; opted-out users never appear in co
 - Every schema change is a migration; types regenerated in the same PR.
 - Lint, type check, tests and build pass before a milestone PR is opened.
 - Commits are made by the project owner.
+
+## 6. Deploying to a hosted Supabase project
+
+1. Vercel env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`.
+2. Database: `npx supabase link --project-ref <ref>`, then `npx supabase db push --include-seed`
+   (the seed fills `course_nodes`; without it every completion returns `unknown`). Re-run with
+   `--include-seed` whenever lessons are added.
+3. Auth → URL configuration: Site URL = the production URL; redirect URLs include
+   `https://<domain>/**` (and the Vercel preview pattern if previews should sign in).
+4. Auth → Providers: enable Google and GitHub with their client ID and secret. Register
+   `https://<project-ref>.supabase.co/auth/v1/callback` as the callback in each provider's console.
+5. Copy the three email templates and the password rules from `supabase/config.jsonc`; set up SMTP.
 
 ## 5. Traceability
 

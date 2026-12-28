@@ -18,8 +18,8 @@ export interface NavLink {
   href: string;
 }
 
-const HOW_IT_WORKS_LINK: NavLink = { label: "How it works", href: `/#${LANDING_SECTIONS.howItWorks}` };
-const SCIENTIFIC_CONTEXTS_LINK: NavLink = { label: "Scientific contexts", href: `/#${LANDING_SECTIONS.applications}` };
+const HOW_IT_WORKS_LINK: NavLink = { label: "How it works", href: `${ROUTES.about}#${LANDING_SECTIONS.howItWorks}` };
+const SCIENTIFIC_CONTEXTS_LINK: NavLink = { label: "Scientific contexts", href: `${ROUTES.about}#${LANDING_SECTIONS.applications}` };
 
 /** Python course link, shown as a logo button in the landing header (ui_specification §8.2). */
 export const PYTHON_COURSE_LINK: NavLink = { label: "Python", href: ROUTES.python };
@@ -31,7 +31,7 @@ export const FOOTER_NAV: NavLink[] = [
   { label: "Learn Python", href: ROUTES.python },
   HOW_IT_WORKS_LINK,
   SCIENTIFIC_CONTEXTS_LINK,
-  { label: "Course outline", href: `/#${LANDING_SECTIONS.pathway}` },
+  { label: "Course outline", href: `${ROUTES.about}#${LANDING_SECTIONS.pathway}` },
 ];
 
 /**

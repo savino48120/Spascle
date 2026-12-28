@@ -1,9 +1,11 @@
 "use server";
 
 import type { AuthError } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { AuthFormError, AuthFormState } from "@/lib/auth/form-state";
+import { oauthProviderSchema } from "@/lib/auth/oauth-providers";
 import { getSafeRedirectPath } from "@/lib/auth/redirect";
 import { ROUTES } from "@/lib/constants/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -91,6 +93,38 @@ export async function signInWithPassword(_previousState: AuthFormState, formData
   redirect(getSafeRedirectPath(formData.get("next")));
 }
 
+/**
+ * Starts Google or GitHub sign-in: asks Supabase for the provider's consent
+ * URL and sends the browser there. The provider returns to `/auth/callback`,
+ * which finishes the sign-in. New accounts are created on first sign-in.
+ */
+export async function signInWithOAuth(formData: FormData): Promise<void> {
+  const nextPath = getSafeRedirectPath(formData.get("next"));
+  const failurePath = `${ROUTES.signIn}?error=oauth-failed`;
+  const parsedProvider = oauthProviderSchema.safeParse(formData.get("provider"));
+  if (!parsedProvider.success) redirect(failurePath);
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) redirect(failurePath);
+
+  // Next.js rejects Server Action calls whose Origin doesn't match the host, so this is the site's own origin.
+  const siteOrigin = (await headers()).get("origin");
+  if (!siteOrigin) redirect(failurePath);
+
+  const callbackUrl = new URL(ROUTES.authCallback, siteOrigin);
+  callbackUrl.searchParams.set("next", nextPath);
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: parsedProvider.data,
+    options: { redirectTo: callbackUrl.toString() },
+  });
+  if (error || !data.url) {
+    if (error) console.error("[auth] OAuth start failed:", error.code ?? error.name, error.status);
+    redirect(failurePath);
+  }
+  redirect(data.url);
+}
+
 /** Emails a one-time sign-in link to an existing account. Never creates accounts. */
 export async function sendMagicLink(_previousState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsedForm = emailOnlySchema.safeParse(readFormFields(formData, ["email"]));
@@ -150,12 +184,12 @@ export async function updatePassword(_previousState: AuthFormState, formData: Fo
   redirect(ROUTES.journey);
 }
 
-/** Signs the user out on this device and returns to the home page. */
+/** Signs the user out on this device and returns to the sign-in page. */
 export async function signOut(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   if (supabase) {
     const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) console.error("[auth] Sign-out failed:", error.code ?? error.name);
   }
-  redirect(ROUTES.home);
+  redirect(ROUTES.signIn);
 }
