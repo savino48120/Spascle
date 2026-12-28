@@ -13,6 +13,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > types/database.types.ts",
+    "db:catalogue": "vitest run lib/course-catalogue.test.ts --update",
     "test:db": "vitest run --config vitest.db.config.mts"
   },
   "dependencies": {

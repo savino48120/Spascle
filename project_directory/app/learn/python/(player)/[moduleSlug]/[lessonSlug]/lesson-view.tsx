@@ -14,7 +14,7 @@ import { getLessonContent } from "@/data/lessons";
 import { PYTHON_COURSE } from "@/data/python-course";
 import { LAB_SLUG, ROUTES } from "@/lib/constants/routes";
 import { findLabLocation, findLessonLocation } from "@/lib/course";
-import { NODE_XP_REWARD } from "@/lib/gamification/roadmap";
+import { NODE_XP_REWARD, ROADMAP_NODE_ID } from "@/lib/gamification/roadmap";
 import { getLessonContexts } from "@/lib/lesson-content";
 import { buildLessonStages, splitLessonIntoSteps } from "@/lib/lesson-steps";
 import { LabView } from "./lab-view";
@@ -119,6 +119,7 @@ async function LessonView({
   return (
     <LessonContextProvider key={`${moduleSlug}/${lessonSlug}`} availableContexts={getLessonContexts(lessonContent)}>
       <LessonPlayer
+        nodeId={ROADMAP_NODE_ID.lesson(moduleSlug, lessonSlug)}
         moduleLabel={moduleLabel}
         lessonTitle={lesson.title}
         learningObjectives={lessonContent.learningObjectives}

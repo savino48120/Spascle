@@ -6,13 +6,17 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { PYTHON_COURSE } from "@/data/python-course";
 import { ROUTES } from "@/lib/constants/routes";
+import { ROADMAP_NODE_ID } from "@/lib/gamification/roadmap";
 import { cn } from "@/lib/utils";
+import { CompletionTick } from "./completion-tick";
 
 interface CourseSidebarProps {
   /** `"module/lesson"` keys of lessons with written content; others are marked "Soon". */
   publishedLessonKeys: string[];
   /** `"module/lesson"` keys of lessons followed by a hands-on exercise. */
   exerciseLessonKeys: string[];
+  /** The learner's completed node ids, shown as ticks; omitted for guests. */
+  completedNodeIdsPromise?: Promise<string[]>;
   /** Called after a link is chosen, e.g. to close the mobile drawer. */
   onNavigate?: () => void;
 }
@@ -21,9 +25,9 @@ interface CourseSidebarProps {
  * Course navigation (ui_specification §8.4): course home, then expandable
  * modules listing each lesson, its hands-on exercise, and the module's lab.
  * The current page is highlighted and its module expands automatically.
- * No completion indicators in the MVP.
+ * Steps a signed-in learner has completed get a tick (M3b).
  */
-export function CourseSidebar({ publishedLessonKeys, exerciseLessonKeys, onNavigate }: CourseSidebarProps) {
+export function CourseSidebar({ publishedLessonKeys, exerciseLessonKeys, completedNodeIdsPromise, onNavigate }: CourseSidebarProps) {
   const pathname = usePathname();
   const activeModuleSlug =
     PYTHON_COURSE.modules.find((courseModule) => pathname.startsWith(`${ROUTES.python}/${courseModule.slug}/`))?.slug ??
@@ -101,6 +105,10 @@ export function CourseSidebar({ publishedLessonKeys, exerciseLessonKeys, onNavig
                     <li key={lesson.slug}>
                       <SidebarLink href={lessonHref} isActive={pathname === lessonHref} onNavigate={onNavigate} depth={1}>
                         <span className="flex-1">{lesson.title}</span>
+                        <CompletionTick
+                          nodeId={ROADMAP_NODE_ID.lesson(courseModule.slug, lesson.slug)}
+                          completedNodeIdsPromise={completedNodeIdsPromise}
+                        />
                         {!isPublished && <span className="text-caption text-foreground-muted">Soon</span>}
                       </SidebarLink>
                       {exerciseLessonKeys.includes(lessonKey) && (
@@ -112,7 +120,11 @@ export function CourseSidebar({ publishedLessonKeys, exerciseLessonKeys, onNavig
                           ariaLabel={`Exercise: ${lesson.title}`}
                         >
                           <SquareTerminal aria-hidden className="size-4 shrink-0" />
-                          Exercise
+                          <span className="flex-1">Exercise</span>
+                          <CompletionTick
+                            nodeId={ROADMAP_NODE_ID.exercise(courseModule.slug, lesson.slug)}
+                            completedNodeIdsPromise={completedNodeIdsPromise}
+                          />
                         </SidebarLink>
                       )}
                     </li>

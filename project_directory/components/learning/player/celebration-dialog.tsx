@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Route, Trophy, Zap } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Route, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { SpascleMascot } from "@/components/gamification/mascot/spascle-mascot";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils";
+import type { NodeCompletionStatus } from "@/types/progress";
 
 const CONFETTI_COLOURS = ["bg-secondary", "bg-node-current", "bg-xp", "bg-crystal", "bg-success", "bg-streak"] as const;
 
@@ -51,13 +52,58 @@ interface CelebrationDialogProps {
   highlight?: string;
   /** Where "Continue" goes; `null` at the end of the course. */
   nextStep: CelebrationNextStep | null;
+  /** Result of saving the completion; `null` while saving. Guests see the account prompt instead. */
+  completionStatus?: NodeCompletionStatus | null;
   /** Server-rendered prompt shown to guests (renders nothing for signed-in learners). */
   accountPrompt?: ReactNode;
 }
 
+const COMPLETION_NOTICES: Partial<Record<NodeCompletionStatus, { tone: "success" | "warning"; message: ReactNode }>> = {
+  saved: { tone: "success", message: "Progress saved to your journey" },
+  "already-saved": { tone: "success", message: "Already on your journey" },
+  locked: {
+    tone: "warning",
+    message: (
+      <>
+        Not saved yet: finish the earlier steps on{" "}
+        <Link href={ROUTES.journey} className="font-semibold underline">
+          your journey
+        </Link>{" "}
+        first.
+      </>
+    ),
+  },
+  "rate-limited": { tone: "warning", message: "Not saved: that was a lot at once. Finish this step again in a minute." },
+  error: { tone: "warning", message: "We couldn't save your progress. Check your connection and finish this step again." },
+};
+
+function CompletionNotice({ completionStatus }: { completionStatus: NodeCompletionStatus | null }) {
+  const completionNotice = completionStatus ? COMPLETION_NOTICES[completionStatus] : undefined;
+  return (
+    <div role="status" className="empty:hidden">
+      {completionNotice && (
+        <p
+          className={cn(
+            "flex items-start gap-2 rounded-lg px-3 py-2 text-left text-body-sm",
+            completionNotice.tone === "success" ? "bg-success-subtle text-success-emphasis" : "bg-warning-subtle text-warning-emphasis",
+          )}
+        >
+          {completionNotice.tone === "success" ? (
+            <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+          ) : (
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          )}
+          <span>{completionNotice.message}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * Celebration shown when a lesson or exercise is finished (M3a): Spascle
- * cheering, confetti, the XP earned and a call to action to continue.
+ * cheering, confetti, the XP earned and a call to action to continue, plus
+ * whether the step was saved to the learner's journey (M3b).
  * Focus starts on "Continue"; Escape or "Stay here" closes it. Confetti and
  * motion are skipped under `prefers-reduced-motion`.
  */
@@ -69,6 +115,7 @@ export function CelebrationDialog({
   xpEarned,
   highlight,
   nextStep,
+  completionStatus = null,
   accountPrompt,
 }: CelebrationDialogProps) {
   return (
@@ -105,6 +152,7 @@ export function CelebrationDialog({
             )}
           </ul>
 
+          <CompletionNotice completionStatus={completionStatus} />
           {accountPrompt}
 
           <div className="flex w-full flex-col gap-2">

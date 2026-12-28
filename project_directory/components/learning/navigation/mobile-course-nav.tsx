@@ -11,9 +11,11 @@ import { CourseSidebar } from "./course-sidebar";
 export function MobileCourseNav({
   publishedLessonKeys,
   exerciseLessonKeys,
+  completedNodeIdsPromise,
 }: {
   publishedLessonKeys: string[];
   exerciseLessonKeys: string[];
+  completedNodeIdsPromise?: Promise<string[]>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -31,6 +33,7 @@ export function MobileCourseNav({
           <CourseSidebar
             publishedLessonKeys={publishedLessonKeys}
             exerciseLessonKeys={exerciseLessonKeys}
+            completedNodeIdsPromise={completedNodeIdsPromise}
             onNavigate={() => setIsOpen(false)}
           />
         </div>

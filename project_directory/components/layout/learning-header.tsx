@@ -17,14 +17,21 @@ import { SiteLogo } from "./site-logo";
 export function LearningHeader({
   publishedLessonKeys,
   exerciseLessonKeys,
+  completedNodeIdsPromise,
 }: {
   publishedLessonKeys: string[];
   exerciseLessonKeys: string[];
+  /** The learner's completed node ids, for ticks in the course drawer. */
+  completedNodeIdsPromise?: Promise<string[]>;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="flex h-header items-center gap-2 px-4 sm:gap-4 lg:px-6">
-        <MobileCourseNav publishedLessonKeys={publishedLessonKeys} exerciseLessonKeys={exerciseLessonKeys} />
+        <MobileCourseNav
+          publishedLessonKeys={publishedLessonKeys}
+          exerciseLessonKeys={exerciseLessonKeys}
+          completedNodeIdsPromise={completedNodeIdsPromise}
+        />
         <SiteLogo className="shrink-0" wordmarkClassName="hidden sm:inline" />
         <span aria-hidden className="hidden h-6 w-px bg-divider md:block" />
         <Link

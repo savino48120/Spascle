@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import type { MultipleChoiceExercise } from "@/types/lesson";
 import { CelebrationDialog, type CelebrationNextStep } from "./celebration-dialog";
 import { PlayerTopBar } from "./player-top-bar";
+import { useNodeCompletion } from "./use-node-completion";
 
 /** One stage of the player: a reading step rendered on the server, or a checkpoint question (decision D11). */
 export type RenderedLessonStage =
@@ -30,6 +31,8 @@ export type RenderedLessonStage =
   | { kind: "checkpoint"; question: MultipleChoiceExercise };
 
 interface LessonPlayerProps {
+  /** Roadmap node id, saved as completed when the lesson is finished. */
+  nodeId: string;
   moduleLabel: string;
   lessonTitle: string;
   learningObjectives: string[];
@@ -47,10 +50,12 @@ type QuizPhase = "intro" | "questions";
  * The lesson player (M3a, decisions D9 and D11): one short step at a time
  * with the step's example runnable beside it, one-question checkpoints between
  * long stretches of reading, a "Key points" tab, then an optional quick check
- * and a celebration. Every step is in the HTML (hidden when not
+ * and a celebration, which saves the lesson as completed for signed-in
+ * learners (M3b). Every step is in the HTML (hidden when not
  * current) so search engines and in-page search still see the whole lesson.
  */
 export function LessonPlayer({
+  nodeId,
   moduleLabel,
   lessonTitle,
   learningObjectives,
@@ -66,6 +71,7 @@ export function LessonPlayer({
   const stageCount = stages.length + (hasQuiz ? 1 : 0);
   const readingStepCount = stages.filter((stage) => stage.kind === "step").length;
 
+  const { completionStatus, recordCompletion } = useNodeCompletion(nodeId);
   const [stageIndex, setStageIndex] = useState(0);
   const [quizPhase, setQuizPhase] = useState<QuizPhase>("intro");
   const [isLessonFinished, setIsLessonFinished] = useState(false);
@@ -104,6 +110,7 @@ export function LessonPlayer({
     setQuizScore(correctCount);
     setIsLessonFinished(true);
     setIsCelebrationOpen(true);
+    void recordCompletion();
   }
 
   function handleContinue() {
@@ -283,6 +290,7 @@ export function LessonPlayer({
         xpEarned={xpReward}
         highlight={quizScore === null ? undefined : `Quiz ${quizScore} / ${quizQuestions.length}`}
         nextStep={nextStep}
+        completionStatus={completionStatus}
         accountPrompt={accountPrompt}
       />
     </>

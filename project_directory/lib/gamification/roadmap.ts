@@ -9,6 +9,16 @@ export const NODE_XP_REWARD: Record<RoadmapNodeType, number> = {
   lab: 40,
 };
 
+/**
+ * Builds roadmap node ids. The same ids are stored in the database
+ * (`course_nodes.id`), so lesson pages use these to report completion.
+ */
+export const ROADMAP_NODE_ID = {
+  lesson: (moduleSlug: string, lessonSlug: string) => `${moduleSlug}/${lessonSlug}`,
+  exercise: (moduleSlug: string, lessonSlug: string) => `${moduleSlug}/${lessonSlug}/exercise`,
+  lab: (moduleSlug: string) => `${moduleSlug}/lab`,
+} as const;
+
 type UnplacedNode = Omit<RoadmapNode, "state" | "isReached"> & { isPublished: boolean };
 
 export interface RoadmapProgress {
@@ -44,7 +54,7 @@ export function buildRoadmapSections(course: Course, progress: RoadmapProgress):
     .sort((firstModule, secondModule) => firstModule.displayOrder - secondModule.displayOrder)
     .map((courseModule) => {
       const unplacedNodes: UnplacedNode[] = courseModule.lessons.flatMap((lesson) => {
-        const lessonKey = `${courseModule.slug}/${lesson.slug}`;
+        const lessonKey = ROADMAP_NODE_ID.lesson(courseModule.slug, lesson.slug);
         const isPublished = publishedLessonKeys.has(lessonKey);
         const lessonNode: UnplacedNode = {
           id: lessonKey,
@@ -59,7 +69,7 @@ export function buildRoadmapSections(course: Course, progress: RoadmapProgress):
         return [
           lessonNode,
           {
-            id: `${lessonKey}/exercise`,
+            id: ROADMAP_NODE_ID.exercise(courseModule.slug, lesson.slug),
             type: "exercise",
             title: `Exercise: ${lesson.title}`,
             href: ROUTES.exercise(courseModule.slug, lesson.slug),
@@ -71,7 +81,7 @@ export function buildRoadmapSections(course: Course, progress: RoadmapProgress):
 
       if (courseModule.hasLab) {
         unplacedNodes.push({
-          id: `${courseModule.slug}/lab`,
+          id: ROADMAP_NODE_ID.lab(courseModule.slug),
           type: "lab",
           title: `Lab: ${courseModule.title}`,
           href: ROUTES.lab(courseModule.slug),

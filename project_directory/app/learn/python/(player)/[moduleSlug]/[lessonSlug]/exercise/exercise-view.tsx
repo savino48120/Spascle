@@ -10,7 +10,7 @@ import { RichText } from "@/components/learning/lesson/rich-text";
 import { ExercisePlayer } from "@/components/learning/player/exercise-player";
 import { playerAccountSlots } from "@/components/learning/player/player-account-slots";
 import { findExerciseLocation } from "@/lib/course";
-import { NODE_XP_REWARD } from "@/lib/gamification/roadmap";
+import { NODE_XP_REWARD, ROADMAP_NODE_ID } from "@/lib/gamification/roadmap";
 import type { ScientificContextSlug } from "@/types/content";
 import type { CodingExerciseVariant } from "@/types/lesson";
 
@@ -65,6 +65,7 @@ async function ExerciseView({
       availableContexts={exerciseVariants.map(([contextSlug]) => contextSlug)}
     >
       <ExercisePlayer
+        nodeId={ROADMAP_NODE_ID.exercise(moduleSlug, lessonSlug)}
         moduleLabel={`Module ${courseModule.displayOrder} · Exercise`}
         exerciseTitle={lesson.title}
         xpReward={NODE_XP_REWARD.exercise}

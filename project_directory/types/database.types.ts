@@ -23,7 +23,41 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "profiles": {
+            "course_nodes": {
+                  Row: {
+                    "course_slug": string,"id": string,"is_published": boolean,"module_slug": string,"node_type": string,"position": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_slug": string,"id": string,"is_published"?: boolean,"module_slug": string,"node_type": string,"position": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "course_slug"?: string,"id"?: string,"is_published"?: boolean,"module_slug"?: string,"node_type"?: string,"position"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"lesson_progress": {
+                  Row: {
+                    "completed_at": string,"node_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"node_id": string,"user_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string,"node_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_progress_node_id_fkey"
+      columns: ["node_id"]
+isOneToOne: false
+      referencedRelation: "course_nodes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"id": string,"is_league_opt_out": boolean,"scientific_context": string,"time_zone": string,"updated_at": string
                   }
@@ -43,7 +77,9 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "complete_node":
+{ Args: { "target_node_id": string }; Returns: string
+                           }
           }
           Enums: {
             [_ in never]: never
