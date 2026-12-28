@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Sign-in is the entry point; it sends signed-in learners on to /journey and offers guests a way in.
   redirects() {
-    return [{ source: "/", destination: "/sign-in", permanent: false }];
+    return [
+      { source: "/", destination: "/sign-in", permanent: false },
+      ...["/privacypolicy", "/privacy-policy"].map((source) => ({ source, destination: "/privacy", permanent: true })),
+      ...["/termsofservice", "/terms-of-service", "/tos"].map((source) => ({ source, destination: "/terms", permanent: true })),
+    ];
   },
   partialPrefetching: true,
   turbopack: {
