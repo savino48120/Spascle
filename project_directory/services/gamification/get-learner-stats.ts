@@ -12,13 +12,13 @@ import type { LearnerStats } from "@/types/gamification";
  * @returns Stats for the stats bar and level card; zeros if they can't be read.
  */
 export async function getLearnerStats(learnerProfile: LearnerProfile): Promise<LearnerStats> {
-  const emptyStats: LearnerStats = { displayName: learnerProfile.displayName, totalXp: 0, crystals: 0, currentStreak: 0, hasStreakToday: false };
+  const emptyStats: LearnerStats = { displayName: learnerProfile.displayName, totalXp: 0, crystals: 0, currentStreak: 0, hasStreakToday: false, streakFreezes: 0 };
   const supabase = await createSupabaseServerClient();
   if (!supabase) return emptyStats;
 
   const { data: statsRow, error } = await supabase
     .from("learner_stats")
-    .select("total_xp, crystals, current_streak, last_active_date")
+    .select("total_xp, crystals, current_streak, streak_freezes, last_active_date")
     .eq("user_id", learnerProfile.userId)
     .maybeSingle();
   if (error) {
@@ -28,9 +28,9 @@ export async function getLearnerStats(learnerProfile: LearnerProfile): Promise<L
   if (!statsRow) return emptyStats;
 
   const displayedStreak = getDisplayedStreak(
-    { currentStreak: statsRow.current_streak, lastActiveDate: statsRow.last_active_date },
+    { currentStreak: statsRow.current_streak, lastActiveDate: statsRow.last_active_date, streakFreezes: statsRow.streak_freezes },
     learnerProfile.timeZone,
     new Date(),
   );
-  return { displayName: learnerProfile.displayName, totalXp: statsRow.total_xp, crystals: statsRow.crystals, ...displayedStreak };
+  return { displayName: learnerProfile.displayName, totalXp: statsRow.total_xp, crystals: statsRow.crystals, streakFreezes: statsRow.streak_freezes, ...displayedStreak };
 }

@@ -7,7 +7,7 @@ import type { DailyQuest, LeagueStanding, LearnerStats } from "@/types/gamificat
  */
 
 export function createStarterStats(displayName: string): LearnerStats {
-  return { displayName, totalXp: 0, crystals: 0, currentStreak: 0, hasStreakToday: false };
+  return { displayName, totalXp: 0, crystals: 0, currentStreak: 0, hasStreakToday: false, streakFreezes: 0 };
 }
 
 export const STARTER_DAILY_QUESTS: readonly DailyQuest[] = [

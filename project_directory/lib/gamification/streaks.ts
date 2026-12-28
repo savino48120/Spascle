@@ -11,6 +11,8 @@ export interface StoredStreak {
   currentStreak: number;
   /** Latest local date (`YYYY-MM-DD`) that counted, or `null` if none has. */
   lastActiveDate: string | null;
+  /** Freezes held; each covers one missed day when the learner comes back. Defaults to 0. */
+  streakFreezes?: number;
 }
 
 export interface DisplayedStreak {
@@ -33,15 +35,17 @@ export function getLocalDate(moment: Date, timeZone: string): string {
   }
 }
 
-function getPreviousDate(isoDate: string): string {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
+/** Whole days from one `YYYY-MM-DD` date to a later one. */
+function getDaysBetween(earlierIsoDate: string, laterIsoDate: string): number {
+  const millisecondsPerDay = 86_400_000;
+  return Math.round((Date.parse(`${laterIsoDate}T00:00:00Z`) - Date.parse(`${earlierIsoDate}T00:00:00Z`)) / millisecondsPerDay);
 }
 
 /**
  * The streak to show now. The stored streak is only updated when XP is
- * earned, so a streak whose last day is before yesterday has lapsed and shows 0.
+ * earned, so it has lapsed (shows 0) once more days are missed than the
+ * learner holds freezes for. The database uses the freezes on their next
+ * counted day, with the same rule.
  *
  * @param storedStreak - Values from `learner_stats`.
  * @param timeZone - The learner's profile time zone.
@@ -57,8 +61,9 @@ export function getDisplayedStreak(storedStreak: StoredStreak, timeZone: string,
 
   const today = getLocalDate(now, timeZone);
   if (storedStreak.lastActiveDate >= today) return { currentStreak: storedStreak.currentStreak, hasStreakToday: true };
-  if (storedStreak.lastActiveDate === getPreviousDate(today)) return { currentStreak: storedStreak.currentStreak, hasStreakToday: false };
-  return { currentStreak: 0, hasStreakToday: false };
+  const missedDayCount = getDaysBetween(storedStreak.lastActiveDate, today) - 1;
+  const isStreakAlive = missedDayCount <= (storedStreak.streakFreezes ?? 0);
+  return { currentStreak: isStreakAlive ? storedStreak.currentStreak : 0, hasStreakToday: false };
 }
 
 /**

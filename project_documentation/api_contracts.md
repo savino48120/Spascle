@@ -59,9 +59,16 @@ offered: it needs a paid Apple Developer Program membership.
 
 | Action | Input | Result (`types/progress.ts`) |
 |---|---|---|
-| `completeNode(nodeId, options?)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise`; `options.isKnowledgeCheckFirstTry` (boolean, lessons) | `{ status, reward? }`. `status`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. `reward` (`saved`/`already-saved`): `xpAwarded`, `totalXp`, `crystals`, `currentStreak`, `isStreakExtended`, `levelUp` (`{ level, title }` or `null`), `streakMilestone` (number or `null`). Revalidates `/journey` when XP was awarded |
+| `completeNode(nodeId, options?)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise`; `options.isKnowledgeCheckFirstTry` (boolean, lessons) | `{ status, reward? }`. `status`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. `reward` (`saved`/`already-saved`): `xpAwarded`, `totalXp`, `crystals`, `currentStreak`, `isStreakExtended`, `levelUp` (`{ level, title }` or `null`), `streakMilestone` (number or `null`), `streakFreezesUsed`, `isStreakFreezeEarned`, `questsCompleted` (`{ title, rewardCrystals }[]`). Revalidates `/journey` when XP was awarded |
 
-Redirect allow-list (`lib/auth/redirect.ts`): `/journey`, `/learn...`,
+### Gamification Server Actions (`services/gamification/actions.ts`)
+
+| Action | Input | Result |
+|---|---|---|
+| `recordCodeRun()` | none (called by the code editor after a run finishes, success or error) | `CompletedQuest[]` finished by this run; `[]` for guests, failures and rate-limited runs. Never awards XP |
+| `buyStreakFreeze()` | none | `{ status, crystals?, streakFreezes? }`. `status`: `purchased`, `not-enough-crystals`, `max-freezes`, `guest`, `error`. Revalidates `/journey` and `/quests` after a purchase |
+
+Redirect allow-list (`lib/auth/redirect.ts`): `/journey`, `/quests`, `/learn...`,
 `/reset-password`. Protocol-relative URLs, backslashes, other hosts and paths
 that normalise outside the list fall back to `/journey`.
 
@@ -104,7 +111,8 @@ Return address for Google and GitHub sign-in (set by `signInWithOAuth`).
 | `getCurrentProfile()` (`services/profile/`) | `{ userId, email, displayName, timeZone } \| null` | RLS limits the query to the learner's row |
 | `getJourneyState()` (`services/gamification/`) | `JourneyState` (`types/gamification.ts`) | `isGuest` when signed out; roadmap uses saved progress |
 | `getCompletedNodeIds()` (`services/progress/`) | `string[]` | RLS limits rows to the learner; memoised per request |
-| `getLearnerStats(profile)` (`services/gamification/`) | `LearnerStats` | Reads `learner_stats`; streak shown as 0 once a local day is missed |
+| `getLearnerStats(profile)` (`services/gamification/`) | `LearnerStats` | Reads `learner_stats`; streak shown as 0 once more local days are missed than freezes held |
+| `getDailyQuests()` (`services/gamification/`) | `DailyQuest[] \| null` | Calls `get_daily_quests()`; `null` on failure (starter quests shown) |
 | `getEnabledOAuthProviders()` (`services/auth/`) | `OAuthProvider[]` | From Supabase's public settings endpoint; cached (`cacheLife("minutes")`) |
 
 ---
@@ -157,7 +165,8 @@ Security definer. Rejects signed-out callers (`42501`). `status` is `completed`,
 earlier published node in the course is unfinished) or `rate_limited` (10 new
 completions a minute). `completed` and `already_completed` also carry
 `xp_awarded`, `previous_total_xp`, `total_xp`, `crystals`, `current_streak`,
-`is_streak_extended`. XP: lesson 10, exercise 15, lab 40, +5 first-try quiz
+`is_streak_extended`, `streak_freezes`, `streak_freezes_used`, `is_streak_freeze_earned` and
+`quests_completed` (`[{ quest_kind, target, reward_crystals }]`). XP: lesson 10, exercise 15, lab 40, +5 first-try quiz
 (lessons), review 2 (once per node per local day, 5 a day).
 Covered by `supabase/tests/lesson-progress.db.test.ts` and `xp-and-stats.db.test.ts`.
 
@@ -167,4 +176,31 @@ Select own rows only (`authenticated`); no access for `anon`; no client writes.
 Written only by `award_xp(user, source_type, source_id, amount, idempotency_key, occurred_at)`,
 which only the service role (tests) and `complete_node()` can run. `(user_id, idempotency_key)`
 is unique, so an award is never counted twice. A local day (profile time zone) with 10+ XP
-counts for the streak; crystals are 1 per 10 XP.
+counts for the streak; crystals are 1 per 10 XP. A later day keeps the streak when the learner
+holds a freeze for every missed day (those freezes are used); every 7th streak day earns a
+freeze (max 2). `learner_stats.last_code_run_at` rate-limits `record_code_run()`.
+
+### `public.daily_quests`
+
+Select own rows only (`authenticated`); no client writes. Key `(user_id, quest_date, slot)`,
+three slots per local date: `earn-xp` (20/30/50 XP for 5/10/15 crystals), `complete-lessons`
+(1/2/3 for 5/10/15), and one of `run-code` (3 runs, 5), `complete-exercise` (1, 10) or
+`perfect-check` (1, 10). Picked from `md5(user_id, date, slot)` and stored on first use, so they
+never reroll. Progress moves only in `award_xp()` and `record_code_run()`; crystals are paid
+once, when `completed_at` is first set.
+
+### `rpc get_daily_quests() → setof daily_quests`
+
+Security definer, `authenticated` only (`42501` otherwise). Creates and returns today's three
+quests in the learner's time zone.
+
+### `rpc record_code_run() → jsonb`
+
+Security definer, `authenticated` only. `{ status: 'recorded' | 'rate_limited', quests_completed }`.
+At most one counted run every 3 seconds; quest progress only, never XP.
+
+### `rpc buy_streak_freeze() → jsonb`
+
+Security definer, `authenticated` only. Price 20 crystals, at most 2 held, checked under a row
+lock. `{ status: 'purchased' | 'not_enough_crystals' | 'max_freezes', crystals, streak_freezes }`.
+Covered by `supabase/tests/daily-quests.db.test.ts`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Moon, Play, RotateCcw, Sun } from "lucide-react";
+import { Check, Copy, Download, Gem, Moon, Play, RotateCcw, Sun, Target } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useEditorTheme } from "@/hooks/use-learning-preferences";
 import { preloadPython, runPython, type RunOutcome } from "@/lib/python-runner";
 import { cn } from "@/lib/utils";
+import { recordCodeRun } from "@/services/gamification/actions";
+import type { CompletedQuest } from "@/types/progress";
 import { EditorLoadingState } from "./editor-loading-state";
 import { RunOutput, type RunState } from "./run-output";
 
@@ -39,6 +41,7 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
   const [outputText, setOutputText] = useState("");
   const [figureUrls, setFigureUrls] = useState<string[]>([]);
   const [isCopied, setIsCopied] = useState(false);
+  const [completedRunQuest, setCompletedRunQuest] = useState<CompletedQuest | null>(null);
   const [editorTheme, setEditorTheme] = useEditorTheme();
   const stdinFieldId = useId();
   const pendingOutputRef = useRef("");
@@ -87,6 +90,17 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
     });
     setRunState(outcome);
     onRunComplete?.(outcome, programOutput);
+    if (outcome.status === "success" || outcome.status === "error") void countRunTowardsQuest();
+  }
+
+  // Quest progress only (never XP); signed-out visitors and failures are ignored.
+  async function countRunTowardsQuest() {
+    try {
+      const [completedQuest] = await recordCodeRun();
+      if (completedQuest) setCompletedRunQuest(completedQuest);
+    } catch {
+      // Offline or the action is unavailable: running code still works.
+    }
   }
 
   function handleReset() {
@@ -172,6 +186,17 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
           or press <kbd className="rounded-sm border border-border bg-surface-secondary px-1 font-mono">Ctrl</kbd> +{" "}
           <kbd className="rounded-sm border border-border bg-surface-secondary px-1 font-mono">Enter</kbd> in the editor
         </span>
+        <p role="status" className="ml-auto empty:hidden">
+          {completedRunQuest && (
+            <span className="flex animate-pop-in items-center gap-1.5 rounded-full bg-success-subtle px-3 py-1 text-caption font-semibold text-success-emphasis">
+              <Target aria-hidden className="size-3.5" />
+              Quest complete: {completedRunQuest.title}
+              <Gem aria-hidden className="size-3.5 text-info-emphasis" />
+              <span className="text-info-emphasis">+{completedRunQuest.rewardCrystals}</span>
+              <span className="sr-only"> crystals</span>
+            </span>
+          )}
+        </p>
       </div>
 
       <RunOutput runState={runState} outputText={outputText} figureUrls={figureUrls} onRetry={handleRun} />

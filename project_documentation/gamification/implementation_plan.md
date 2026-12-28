@@ -1,6 +1,6 @@
 # Gamification: Implementation Plan
 
-Status: In progress. M0 to M4 done and merged to `main` (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). Next: M5
+Status: In progress. M0 to M5 done and merged to `main` (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). Next: M6
 Branch: `feat/gamification` (integration branch; milestones merge into it, then into `main`)
 Last updated: 28 December 2026
 
@@ -231,6 +231,15 @@ Status (28 Dec 2026): done.
 - Spend crystals on streak freezes (max 2 held).
 
 Done when: refreshing never rerolls quests; quest rewards are granted once; streak freeze is consumed correctly on a missed day.
+
+Status (28 Dec 2026): done.
+
+- [x] Migration `20261228020000_create_daily_quests.sql`: `daily_quests` (read own, no client writes), three quests per local date picked from `md5(user, date, slot)` and stored on first use
+- [x] Quest progress inside `award_xp()` (XP, lessons, exercises, perfect knowledge checks) and `record_code_run()` (one counted run every 3 s, never XP); crystals paid once when a quest completes
+- [x] Streak freezes: earned at every 7th streak day, bought for 20 crystals (`buy_streak_freeze()`), max 2; used up automatically to cover missed days; the stats bar keeps a covered streak alive
+- [x] `/quests` page (quests, freeze shop, how it works; guest prompt), Quests nav item live, Journey quests card live with "View all"
+- [x] Celebration lists finished quests and freezes earned or used; the code editor shows "Quest complete" when a run finishes the run-code quest
+- [x] Tests: unit 136, database 41 (no reroll, rewards once, direct writes refused, rate limit, freeze purchase, freeze used on a missed day, kept when not enough, earned on day 7); browser: run-code quest, lesson quest in the celebration, freeze purchase 25 → 5 crystals
 
 ### M6: Achievements and profile (M)
 

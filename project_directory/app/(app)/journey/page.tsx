@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { UserMenu, UserMenuFallback } from "@/components/auth/user-menu";
 import { JourneyRoadmap, CURRENT_NODE_ELEMENT_ID } from "@/components/gamification/journey/journey-roadmap";
@@ -11,6 +12,7 @@ import { LevelCard } from "@/components/gamification/stats/level-card";
 import { StatsBar } from "@/components/gamification/stats/stats-bar";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ROUTES } from "@/lib/constants/routes";
 import { getSupabaseConfig } from "@/lib/env";
 import { findActiveSection } from "@/lib/gamification/roadmap";
 import { getJourneyState } from "@/services/gamification/get-journey-state";
@@ -27,7 +29,14 @@ function ProgressCards({ journeyState }: { journeyState: JourneyState }) {
   return (
     <>
       <LevelCard totalXp={journeyState.stats.totalXp} />
-      <DailyQuestsCard dailyQuests={journeyState.dailyQuests} />
+      <DailyQuestsCard
+        dailyQuests={journeyState.dailyQuests}
+        headerAction={
+          <Link href={ROUTES.quests} className="text-body-sm font-semibold text-primary-emphasis hover:underline">
+            View all
+          </Link>
+        }
+      />
       <LeagueCard league={journeyState.league} />
     </>
   );

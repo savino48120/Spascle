@@ -42,9 +42,12 @@ export interface LearnerStats {
   currentStreak: number;
   /** Whether today already counts towards the streak. */
   hasStreakToday: boolean;
+  /** Streak freezes held (0–2); each covers one missed day. */
+  streakFreezes: number;
 }
 
-export type DailyQuestKind = "earn-xp" | "complete-lessons" | "run-code";
+/** Matches `daily_quests.quest_kind`. */
+export type DailyQuestKind = "earn-xp" | "complete-lessons" | "complete-exercise" | "perfect-check" | "run-code";
 
 export interface DailyQuest {
   id: string;

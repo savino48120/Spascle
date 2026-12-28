@@ -1,4 +1,5 @@
 import { getLevelProgress } from "@/lib/gamification/levels";
+import { toCompletedQuests } from "@/lib/gamification/quests";
 import { getReachedStreakMilestone } from "@/lib/gamification/streaks";
 import type { CompleteNodeResponse } from "@/lib/validations/progress";
 import type { NodeCompletionResult, NodeCompletionStatus } from "@/types/progress";
@@ -36,6 +37,9 @@ export function toNodeCompletionResult(databaseResponse: CompleteNodeResponse): 
       levelUp:
         currentLevelProgress.level > previousLevel ? { level: currentLevelProgress.level, title: currentLevelProgress.title } : null,
       streakMilestone: getReachedStreakMilestone(databaseResponse.current_streak, databaseResponse.is_streak_extended),
+      streakFreezesUsed: databaseResponse.streak_freezes_used,
+      isStreakFreezeEarned: databaseResponse.is_streak_freeze_earned,
+      questsCompleted: toCompletedQuests(databaseResponse.quests_completed),
     },
   };
 }

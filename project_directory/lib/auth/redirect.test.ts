@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getSafeRedirectPath } from "./redirect";
 
 describe("getSafeRedirectPath", () => {
-  it.each(["/journey", "/learn/python/basics/variables", "/reset-password", "/learn?tab=1"])("allows %s", (path) => {
+  it.each(["/journey", "/quests", "/learn/python/basics/variables", "/reset-password", "/learn?tab=1"])("allows %s", (path) => {
     expect(getSafeRedirectPath(path)).toBe(path);
   });
 
