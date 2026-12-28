@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ContinueAsGuest } from "@/components/auth/continue-as-guest";
+import { LegalConsentNote } from "@/components/legal/legal-consent-note";
 import { OAuthSignIn } from "@/components/auth/oauth-sign-in";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { ROUTES } from "@/lib/constants/routes";
@@ -43,6 +44,7 @@ export default function SignUpPage() {
         <SignUpContent />
       </Suspense>
       <ContinueAsGuest />
+      <LegalConsentNote />
     </AuthCard>
   );
 }

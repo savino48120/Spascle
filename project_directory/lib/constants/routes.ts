@@ -13,6 +13,10 @@ export const ROUTES = {
   home: "/",
   /** Marketing landing page (SCR-001), moved off `/` when sign-in became the entry point. */
   about: "/about",
+  /** Privacy policy (also linked from Google's and GitHub's sign-in consent screens). */
+  privacy: "/privacy",
+  /** Terms of service. */
+  terms: "/terms",
   learn: "/learn",
   /** Gamified learning roadmap (gamification/journey_page_ui_spec.md). */
   journey: "/journey",

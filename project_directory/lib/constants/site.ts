@@ -34,6 +34,12 @@ export const FOOTER_NAV: NavLink[] = [
   { label: "Course outline", href: `${ROUTES.about}#${LANDING_SECTIONS.pathway}` },
 ];
 
+/** Legal links in the footer's bottom row. */
+export const LEGAL_NAV: NavLink[] = [
+  { label: "Privacy", href: ROUTES.privacy },
+  { label: "Terms", href: ROUTES.terms },
+];
+
 /**
  * Right-hand advertising column in the learning area. Kept in the layout but
  * hidden until ads are introduced; while hidden, lesson content takes its space.

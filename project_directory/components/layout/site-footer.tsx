@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { FOOTER_NAV, SITE } from "@/lib/constants/site";
+import { CookieSettingsButton } from "@/components/shared/cookie-consent";
+import { FOOTER_NAV, LEGAL_NAV, SITE } from "@/lib/constants/site";
 import { SiteLogo } from "./site-logo";
 
 /** Public site footer (ui_specification §10.5): brand summary and essential links only. */
@@ -29,10 +30,24 @@ export function SiteFooter() {
         </nav>
       </Container>
 
-      <Container className="border-t border-divider py-6">
+      <Container className="flex flex-col gap-3 border-t border-divider py-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-caption text-foreground-muted">
           © {SITE.copyrightYear} {SITE.name}. Free to learn, no account required.
         </p>
+        <nav aria-label="Legal">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-caption">
+            {LEGAL_NAV.map((navLink) => (
+              <li key={navLink.href}>
+                <Link href={navLink.href} className="text-foreground-muted transition-colors hover:text-primary-emphasis">
+                  {navLink.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <CookieSettingsButton className="text-foreground-muted transition-colors hover:text-primary-emphasis" />
+            </li>
+          </ul>
+        </nav>
       </Container>
     </footer>
   );

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ContinueAsGuest } from "@/components/auth/continue-as-guest";
+import { LegalConsentNote } from "@/components/legal/legal-consent-note";
 import { OAuthSignIn } from "@/components/auth/oauth-sign-in";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -76,6 +77,7 @@ export default function SignInPage(props: PageProps<"/sign-in">) {
         <SignInContent {...props} />
       </Suspense>
       <ContinueAsGuest />
+      <LegalConsentNote />
     </AuthCard>
   );
 }
