@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircleAlert, CircleCheck, Route, Trophy, Zap } from "lucide-react";
+import { ArrowRight, ChevronsUp, CircleAlert, CircleCheck, Flame, Route, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
@@ -8,7 +8,7 @@ import { SpascleMascot } from "@/components/gamification/mascot/spascle-mascot";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils";
-import type { NodeCompletionStatus } from "@/types/progress";
+import type { NodeCompletionResult, NodeCompletionStatus } from "@/types/progress";
 
 const CONFETTI_COLOURS = ["bg-secondary", "bg-node-current", "bg-xp", "bg-crystal", "bg-success", "bg-streak"] as const;
 
@@ -47,20 +47,21 @@ interface CelebrationDialogProps {
   heading: string;
   /** What was finished, e.g. the lesson title. */
   completedTitle: string;
+  /** The step's usual XP, shown until the server reports what was actually awarded (and to guests). */
   xpEarned: number;
   /** Optional extra achievement line, e.g. the quiz score. */
   highlight?: string;
   /** Where "Continue" goes; `null` at the end of the course. */
   nextStep: CelebrationNextStep | null;
   /** Result of saving the completion; `null` while saving. Guests see the account prompt instead. */
-  completionStatus?: NodeCompletionStatus | null;
+  completionResult?: NodeCompletionResult | null;
   /** Server-rendered prompt shown to guests (renders nothing for signed-in learners). */
   accountPrompt?: ReactNode;
 }
 
 const COMPLETION_NOTICES: Partial<Record<NodeCompletionStatus, { tone: "success" | "warning"; message: ReactNode }>> = {
   saved: { tone: "success", message: "Progress saved to your journey" },
-  "already-saved": { tone: "success", message: "Already on your journey" },
+  "already-saved": { tone: "success", message: "Already on your journey. Reviews earn a little XP, up to 5 a day" },
   locked: {
     tone: "warning",
     message: (
@@ -100,10 +101,25 @@ function CompletionNotice({ completionStatus }: { completionStatus: NodeCompleti
   );
 }
 
+function LevelUpBanner({ level, title }: { level: number; title: string }) {
+  return (
+    <div className="flex w-full animate-pop-in items-center gap-3 rounded-2xl border border-primary-subtle-border bg-primary-subtle px-4 py-3 text-left [animation-delay:0.5s]">
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-on-primary">
+        <ChevronsUp className="size-6" />
+      </span>
+      <p className="flex flex-col">
+        <span className="text-body font-bold text-primary-emphasis">Level up! You reached level {level}</span>
+        <span className="text-body-sm text-foreground-secondary">New title: {title}</span>
+      </p>
+    </div>
+  );
+}
+
 /**
  * Celebration shown when a lesson or exercise is finished (M3a): Spascle
  * cheering, confetti, the XP earned and a call to action to continue, plus
- * whether the step was saved to the learner's journey (M3b).
+ * whether the step was saved to the learner's journey (M3b), and level-up and
+ * streak moments from the server's reward (M4).
  * Focus starts on "Continue"; Escape or "Stay here" closes it. Confetti and
  * motion are skipped under `prefers-reduced-motion`.
  */
@@ -115,9 +131,17 @@ export function CelebrationDialog({
   xpEarned,
   highlight,
   nextStep,
-  completionStatus = null,
+  completionResult = null,
   accountPrompt,
 }: CelebrationDialogProps) {
+  const reward = completionResult?.reward;
+  const displayedXp = reward ? reward.xpAwarded : xpEarned;
+  const streakLabel = reward?.streakMilestone
+    ? `${reward.streakMilestone}-day streak!`
+    : reward?.isStreakExtended
+      ? `${reward.currentStreak}-day streak`
+      : null;
+
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -141,9 +165,17 @@ export function CelebrationDialog({
           </div>
 
           <ul className="flex flex-wrap justify-center gap-2">
-            <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-secondary-subtle px-3 py-1.5 text-body-sm font-bold text-secondary-emphasis [animation-delay:0.2s]">
-              <Zap aria-hidden className="size-4 fill-xp text-xp" />+{xpEarned} XP
-            </li>
+            {displayedXp > 0 && (
+              <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-secondary-subtle px-3 py-1.5 text-body-sm font-bold text-secondary-emphasis [animation-delay:0.2s]">
+                <Zap aria-hidden className="size-4 fill-xp text-xp" />+{displayedXp} XP
+              </li>
+            )}
+            {streakLabel && (
+              <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-warning-subtle px-3 py-1.5 text-body-sm font-bold text-warning-emphasis [animation-delay:0.3s]">
+                <Flame aria-hidden className="size-4 fill-streak text-streak" />
+                {streakLabel}
+              </li>
+            )}
             {highlight && (
               <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-success-subtle px-3 py-1.5 text-body-sm font-bold text-success-emphasis [animation-delay:0.35s]">
                 <Trophy aria-hidden className="size-4" />
@@ -152,7 +184,8 @@ export function CelebrationDialog({
             )}
           </ul>
 
-          <CompletionNotice completionStatus={completionStatus} />
+          {reward?.levelUp && <LevelUpBanner level={reward.levelUp.level} title={reward.levelUp.title} />}
+          <CompletionNotice completionStatus={completionResult?.status ?? null} />
           {accountPrompt}
 
           <div className="flex w-full flex-col gap-2">

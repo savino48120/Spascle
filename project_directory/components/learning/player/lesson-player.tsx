@@ -71,7 +71,7 @@ export function LessonPlayer({
   const stageCount = stages.length + (hasQuiz ? 1 : 0);
   const readingStepCount = stages.filter((stage) => stage.kind === "step").length;
 
-  const { completionStatus, recordCompletion } = useNodeCompletion(nodeId);
+  const { completionResult, recordCompletion } = useNodeCompletion(nodeId);
   const [stageIndex, setStageIndex] = useState(0);
   const [quizPhase, setQuizPhase] = useState<QuizPhase>("intro");
   const [isLessonFinished, setIsLessonFinished] = useState(false);
@@ -106,11 +106,11 @@ export function LessonPlayer({
     setStageIndex(nextStageIndex);
   }
 
-  function finishLesson(correctCount: number | null) {
+  function finishLesson(correctCount: number | null, isKnowledgeCheckFirstTry = false) {
     setQuizScore(correctCount);
     setIsLessonFinished(true);
     setIsCelebrationOpen(true);
-    void recordCompletion();
+    void recordCompletion({ isKnowledgeCheckFirstTry });
   }
 
   function handleContinue() {
@@ -290,7 +290,7 @@ export function LessonPlayer({
         xpEarned={xpReward}
         highlight={quizScore === null ? undefined : `Quiz ${quizScore} / ${quizQuestions.length}`}
         nextStep={nextStep}
-        completionStatus={completionStatus}
+        completionResult={completionResult}
         accountPrompt={accountPrompt}
       />
     </>

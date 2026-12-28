@@ -2,8 +2,9 @@
 
 Status: Draft. Numbers are starting values to tune after real usage data.
 Last updated: 16 December 2026
-Implemented so far: levels (§2) and node states (§9) in TypeScript, for display, with unit tests.
-Everything else is demo data until the milestones in
+Implemented so far: XP (§1, quest XP in M5), levels (§2), streaks (§3, freezes in M5), crystal earning (§4)
+in Postgres (`award_xp`, `complete_node`) with TypeScript display helpers; node states (§9).
+Everything else is starter data until the milestones in
 [implementation_plan.md](implementation_plan.md).
 
 All values live in code in `project_directory/lib/gamification/` (frontend
@@ -21,7 +22,7 @@ XP is earned only for learning actions.
 | Pass a knowledge check first try | +5 bonus | |
 | Complete a module lab | 40 | |
 | Complete a daily quest | 5–20 | Defined per quest |
-| Review an already-completed lesson | 2 | Max 5 reviews per day |
+| Review an already-completed lesson, exercise or lab | 2 | Once per step per day, max 5 reviews per day |
 
 Rules:
 - Every award is an `xp_events` row with an **idempotency key**

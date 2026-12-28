@@ -1,6 +1,6 @@
 # Gamification: Implementation Plan
 
-Status: In progress. M0 to M3b done and merged to `main` (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). Next: M4
+Status: In progress. M0 to M4 done and merged to `main` (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). Next: M5
 Branch: `feat/gamification` (integration branch; milestones merge into it, then into `main`)
 Last updated: 28 December 2026
 
@@ -199,7 +199,7 @@ Status (28 Dec 2026): done.
 - [x] Journey, course sidebar and mobile nav read real progress; completion ticks
 - [x] Lab "Finish lab": not needed yet, no lab is written (labs are `coming-soon` nodes)
 - [x] Unit tests 120, database tests 22; checked in the browser (sign up, finish a lesson, roadmap moves, row saved once)
-- Known gap until M4: the celebration shows "+10 XP" but the stats bar stays at 0 XP, because XP isn't stored yet
+- The "+10 XP but 0 XP in the stats bar" gap is closed by M4
 
 ### M4: XP, levels and streaks, live (M)
 
@@ -212,6 +212,16 @@ Goal: stats become real and rewarding.
 - Stats bar and level card read real values.
 
 Done when: XP cannot be forged (direct inserts fail under RLS; tested); streak rollover tested across time zones and a DST change; level-up shows exactly once.
+
+Status (28 Dec 2026): done.
+
+- [x] Migration `20261228010000_create_xp_and_stats.sql`: `xp_events` (unique idempotency key), `learner_stats`, read-own RLS, no client writes; existing completions backfilled with XP
+- [x] `award_xp()` (service role only): one transaction for the event, total XP, crystals (1 per 10 XP) and streak (10+ XP in the profile's local day)
+- [x] `complete_node(node, is_knowledge_check_first_try)` returns jsonb: lesson 10, exercise 15, lab 40, +5 for a perfect first-try quiz, review 2 XP (once per node per day, 5 a day)
+- [x] Server Action validates the reply with Zod and adds `levelUp` and `streakMilestone` (`lib/gamification/completion-result.ts`); a level-up appears once because it is derived from that completion's before/after totals
+- [x] Celebration shows the XP actually awarded, the streak (milestones 3, 7, 14, 30, 50, 100) and a level-up banner; stats bar and level card read `learner_stats`, with a lapsed streak shown as 0 (`lib/gamification/streaks.ts`)
+- [x] Tests: unit 132, database 32 (forgery refused, review cap, Tokyo/New York day boundaries, London DST change); browser: perfect quiz → +15 XP and 1-day streak, level-up banner at 50 XP, Journey shows 55 XP, 5 crystals, level 2
+- Streak freezes (column exists, always 0) come with crystal spending in M5
 
 ### M5: Daily quests and crystals (M)
 

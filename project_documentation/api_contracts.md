@@ -1,7 +1,7 @@
 # SPASCLE: API Contracts
 
 Status: Living document. Covers what is implemented; update it in the same PR as any change.
-Last updated: 28 December 2026 (M3b: progress; Google and GitHub sign-in)
+Last updated: 28 December 2026 (M4: XP, crystals and streaks)
 
 SPASCLE has no public REST API. The browser talks to the server through
 **Server Actions** (form submissions) and a few **Route Handlers**. The
@@ -59,7 +59,7 @@ offered: it needs a paid Apple Developer Program membership.
 
 | Action | Input | Result (`types/progress.ts`) |
 |---|---|---|
-| `completeNode(nodeId)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise` | `{ status }`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. Revalidates `/journey` when saved |
+| `completeNode(nodeId, options?)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise`; `options.isKnowledgeCheckFirstTry` (boolean, lessons) | `{ status, reward? }`. `status`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. `reward` (`saved`/`already-saved`): `xpAwarded`, `totalXp`, `crystals`, `currentStreak`, `isStreakExtended`, `levelUp` (`{ level, title }` or `null`), `streakMilestone` (number or `null`). Revalidates `/journey` when XP was awarded |
 
 Redirect allow-list (`lib/auth/redirect.ts`): `/journey`, `/learn...`,
 `/reset-password`. Protocol-relative URLs, backslashes, other hosts and paths
@@ -104,6 +104,7 @@ Return address for Google and GitHub sign-in (set by `signInWithOAuth`).
 | `getCurrentProfile()` (`services/profile/`) | `{ userId, email, displayName, timeZone } \| null` | RLS limits the query to the learner's row |
 | `getJourneyState()` (`services/gamification/`) | `JourneyState` (`types/gamification.ts`) | `isGuest` when signed out; roadmap uses saved progress |
 | `getCompletedNodeIds()` (`services/progress/`) | `string[]` | RLS limits rows to the learner; memoised per request |
+| `getLearnerStats(profile)` (`services/gamification/`) | `LearnerStats` | Reads `learner_stats`; streak shown as 0 once a local day is missed |
 | `getEnabledOAuthProviders()` (`services/auth/`) | `OAuthProvider[]` | From Supabase's public settings endpoint; cached (`cacheLife("minutes")`) |
 
 ---
@@ -149,9 +150,21 @@ read only by `complete_node()`.
 | select | none | own rows only |
 | insert, update, delete | none | none; written only by `complete_node()` |
 
-### `rpc complete_node(target_node_id text) → text`
+### `rpc complete_node(target_node_id text, is_knowledge_check_first_try boolean = false) → jsonb`
 
-Security definer. Rejects signed-out callers (`42501`). Returns `completed`,
+Security definer. Rejects signed-out callers (`42501`). `status` is `completed`,
 `already_completed`, `unknown_node` (missing or unpublished), `locked` (an
 earlier published node in the course is unfinished) or `rate_limited` (10 new
-completions a minute). Covered by `supabase/tests/lesson-progress.db.test.ts`.
+completions a minute). `completed` and `already_completed` also carry
+`xp_awarded`, `previous_total_xp`, `total_xp`, `crystals`, `current_streak`,
+`is_streak_extended`. XP: lesson 10, exercise 15, lab 40, +5 first-try quiz
+(lessons), review 2 (once per node per local day, 5 a day).
+Covered by `supabase/tests/lesson-progress.db.test.ts` and `xp-and-stats.db.test.ts`.
+
+### `public.xp_events`, `public.learner_stats`
+
+Select own rows only (`authenticated`); no access for `anon`; no client writes.
+Written only by `award_xp(user, source_type, source_id, amount, idempotency_key, occurred_at)`,
+which only the service role (tests) and `complete_node()` can run. `(user_id, idempotency_key)`
+is unique, so an award is never counted twice. A local day (profile time zone) with 10+ XP
+counts for the streak; crystals are 1 per 10 XP.

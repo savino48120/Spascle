@@ -37,7 +37,7 @@ export function ExercisePlayer({
   accountMenu,
   accountPrompt,
 }: ExercisePlayerProps) {
-  const { completionStatus, recordCompletion } = useNodeCompletion(nodeId);
+  const { completionResult, recordCompletion } = useNodeCompletion(nodeId);
   const [isSolved, setIsSolved] = useState(false);
   const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
 
@@ -76,7 +76,7 @@ export function ExercisePlayer({
         completedTitle={exerciseTitle}
         xpEarned={xpReward}
         nextStep={nextStep}
-        completionStatus={completionStatus}
+        completionResult={completionResult}
         accountPrompt={accountPrompt}
       />
     </ExerciseCompletionContext.Provider>

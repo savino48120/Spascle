@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"learner_stats": {
+                  Row: {
+                    "crystals": number,"current_streak": number,"last_active_date": string | null,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"lesson_progress": {
                   Row: {
                     "completed_at": string,"node_id": string,"user_id": string
@@ -71,14 +85,31 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"xp_events": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": number,"idempotency_key": string,"source_id": string,"source_type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: never,"idempotency_key": string,"source_id": string,"source_type": string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: never,"idempotency_key"?: string,"source_id"?: string,"source_type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "complete_node":
-{ Args: { "target_node_id": string }; Returns: string
+            "award_xp":
+{ Args: { "award_idempotency_key": string,"occurred_at"?: string,"target_user_id": string,"xp_amount": number,"xp_source_id": string,"xp_source_type": string }; Returns: Json
+                           },
+"complete_node":
+{ Args: { "is_knowledge_check_first_try"?: boolean,"target_node_id": string }; Returns: Json
                            }
           }
           Enums: {

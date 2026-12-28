@@ -26,10 +26,15 @@ export function KnowledgeCheck({
   onFinish,
 }: {
   exercises: MultipleChoiceExercise[];
-  /** When set, a "Finish lesson" button appears once every question is checked. */
-  onFinish?: (correctCount: number) => void;
+  /**
+   * When set, a "Finish lesson" button appears once every question is checked.
+   * `isFirstTryPerfect` is true when no question was ever answered wrongly (earns the quiz bonus).
+   */
+  onFinish?: (correctCount: number, isFirstTryPerfect: boolean) => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
+  // Kept through "Start again", so a retry can't turn a missed question into a first-try pass.
+  const [hasMissedAnyQuestion, setHasMissedAnyQuestion] = useState(false);
 
   const checkedExercises = exercises.filter((exercise) => answers[exercise.id]?.checkedOptionId);
   const correctCount = checkedExercises.filter(
@@ -53,7 +58,11 @@ export function KnowledgeCheck({
           label={`Question ${index + 1} of ${exercises.length}`}
           answer={answers[exercise.id] ?? EMPTY_ANSWER}
           onSelect={(optionId) => updateAnswer(exercise.id, { selectedOptionId: optionId })}
-          onCheck={() => updateAnswer(exercise.id, { checkedOptionId: answers[exercise.id]?.selectedOptionId ?? null })}
+          onCheck={() => {
+            const selectedOptionId = answers[exercise.id]?.selectedOptionId ?? null;
+            if (selectedOptionId !== exercise.correctOptionId) setHasMissedAnyQuestion(true);
+            updateAnswer(exercise.id, { checkedOptionId: selectedOptionId });
+          }}
           onRetry={() => updateAnswer(exercise.id, EMPTY_ANSWER)}
         />
       ))}
@@ -73,7 +82,7 @@ export function KnowledgeCheck({
               </span>
               <div className="flex flex-wrap gap-2">
                 {onFinish && (
-                  <Button size="sm" onClick={() => onFinish(correctCount)}>
+                  <Button size="sm" onClick={() => onFinish(correctCount, !hasMissedAnyQuestion && correctCount === exercises.length)}>
                     Finish lesson
                   </Button>
                 )}

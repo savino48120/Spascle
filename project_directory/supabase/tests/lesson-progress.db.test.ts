@@ -14,7 +14,7 @@ const extraLearners: TestLearner[] = [];
 async function completeNode(testLearner: TestLearner, nodeId: string) {
   const { data, error } = await testLearner.client.rpc("complete_node", { target_node_id: nodeId });
   if (error) throw new Error(`complete_node failed: ${error.message}`);
-  return data;
+  return (data as { status: string }).status;
 }
 
 async function readCompletedNodeIds(testLearner: TestLearner) {
