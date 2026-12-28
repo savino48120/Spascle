@@ -199,8 +199,9 @@ export default function PrivacyPolicyPage() {
       <LegalSection id="retention" number={7} title="How long we keep it">
         <LegalList>
           <li>
-            <strong>Account and progress:</strong> for as long as you have an account. When you ask us to delete it, we delete
-            your account and all linked progress within 30 days.
+            <strong>Account and progress:</strong> for as long as you have an account. You can delete your account yourself on
+            your Profile page, which removes it and all linked progress straight away. If you ask us by email instead, we
+            delete it within 30 days.
           </li>
           <li>
             <strong>Sign-in and request logs:</strong> kept by our providers for a short period (typically days to a few weeks)
@@ -219,7 +220,7 @@ export default function PrivacyPolicyPage() {
         <p>Wherever you live, you can ask us to:</p>
         <LegalList>
           <li>give you a copy of your personal data, in a portable format;</li>
-          <li>correct data that is wrong or incomplete;</li>
+          <li>correct data that is wrong or incomplete (you can also change your name and settings on your Profile page);</li>
           <li>delete your account and data;</li>
           <li>restrict or object to how we use your data, including anything based on our legitimate interests;</li>
           <li>withdraw consent (for analytics, use Cookie settings) without affecting what happened before.</li>

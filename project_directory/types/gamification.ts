@@ -44,6 +44,8 @@ export interface LearnerStats {
   hasStreakToday: boolean;
   /** Streak freezes held (0–2); each covers one missed day. */
   streakFreezes: number;
+  /** Best streak ever (unlocks the streak achievements). */
+  longestStreak: number;
 }
 
 /** Matches `daily_quests.quest_kind`. */
@@ -55,6 +57,26 @@ export interface DailyQuest {
   title: string;
   progress: number;
   target: number;
+  rewardCrystals: number;
+}
+
+/** Matches `public.achievements.slug`. */
+export type AchievementSlug = "first-run" | "hello-lab" | "array-wrangler" | "plot-twist" | "steady-hands" | "unbreakable";
+
+/** An achievement on the profile: unlocked when `unlockedAt` is set. */
+export interface AchievementBadge {
+  slug: AchievementSlug;
+  title: string;
+  description: string;
+  rewardCrystals: number;
+  /** ISO timestamp of the unlock, or `null` while locked. */
+  unlockedAt: string | null;
+}
+
+/** An achievement an action just unlocked. */
+export interface UnlockedAchievement {
+  slug: AchievementSlug;
+  title: string;
   rewardCrystals: number;
 }
 

@@ -168,8 +168,9 @@ describe("record_code_run", () => {
     expect(runResults[1].quests_completed).toEqual([{ quest_kind: "run-code", target: 3, reward_crystals: 5 }]);
     expect(runResults[2].quests_completed).toEqual([]);
 
+    // 5 from the quest, 5 from the First Run achievement (unlocked once).
     const stats = await readStats(learner);
-    expect(stats?.crystals).toBe(5);
+    expect(stats?.crystals).toBe(10);
     const { data: xpEvents } = await learner.client.from("xp_events").select("id");
     expect(xpEvents).toEqual([]);
   });

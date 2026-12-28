@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Gem, Moon, Play, RotateCcw, Sun, Target } from "lucide-react";
+import { Award, Check, Copy, Download, Gem, Moon, Play, RotateCcw, Sun, Target } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { useEditorTheme } from "@/hooks/use-learning-preferences";
 import { preloadPython, runPython, type RunOutcome } from "@/lib/python-runner";
 import { cn } from "@/lib/utils";
 import { recordCodeRun } from "@/services/gamification/actions";
-import type { CompletedQuest } from "@/types/progress";
 import { EditorLoadingState } from "./editor-loading-state";
 import { RunOutput, type RunState } from "./run-output";
 
@@ -29,6 +28,13 @@ interface TryItEditorProps {
   className?: string;
 }
 
+/** A quest or achievement a run just finished, shown as a pill above the output. */
+interface RunReward {
+  label: string;
+  rewardCrystals: number;
+  isAchievement: boolean;
+}
+
 /**
  * Editable, runnable Python editor with output panel ("Try it hands-on",
  * like W3Schools' "Try it Yourself"). Runs code in the browser via Pyodide.
@@ -41,7 +47,7 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
   const [outputText, setOutputText] = useState("");
   const [figureUrls, setFigureUrls] = useState<string[]>([]);
   const [isCopied, setIsCopied] = useState(false);
-  const [completedRunQuest, setCompletedRunQuest] = useState<CompletedQuest | null>(null);
+  const [runRewards, setRunRewards] = useState<RunReward[]>([]);
   const [editorTheme, setEditorTheme] = useEditorTheme();
   const stdinFieldId = useId();
   const pendingOutputRef = useRef("");
@@ -77,6 +83,7 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
     setRunState({ status: "running" });
 
     let programOutput = "";
+    let hasFigure = false;
     const outcome = await runPython({
       code,
       stdin: usesInput ? stdin : "",
@@ -85,19 +92,26 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
         appendOutput(text);
       },
       onStderr: appendOutput,
-      onFigure: (figureUrl) => setFigureUrls((previousUrls) => [...previousUrls, figureUrl]),
+      onFigure: (figureUrl) => {
+        hasFigure = true;
+        setFigureUrls((previousUrls) => [...previousUrls, figureUrl]);
+      },
       onPhaseChange: (phase) => setRunState({ status: phase }),
     });
     setRunState(outcome);
     onRunComplete?.(outcome, programOutput);
-    if (outcome.status === "success" || outcome.status === "error") void countRunTowardsQuest();
+    if (outcome.status === "success" || outcome.status === "error") void countRunTowardsRewards(hasFigure);
   }
 
-  // Quest progress only (never XP); signed-out visitors and failures are ignored.
-  async function countRunTowardsQuest() {
+  // Quest and achievement progress only (never XP); signed-out visitors and failures are ignored.
+  async function countRunTowardsRewards(hasFigure: boolean) {
     try {
-      const [completedQuest] = await recordCodeRun();
-      if (completedQuest) setCompletedRunQuest(completedQuest);
+      const { questsCompleted, achievementsUnlocked } = await recordCodeRun(hasFigure);
+      const newRewards: RunReward[] = [
+        ...achievementsUnlocked.map((achievement) => ({ label: `Achievement unlocked: ${achievement.title}`, rewardCrystals: achievement.rewardCrystals, isAchievement: true })),
+        ...questsCompleted.map((quest) => ({ label: `Quest complete: ${quest.title}`, rewardCrystals: quest.rewardCrystals, isAchievement: false })),
+      ];
+      if (newRewards.length > 0) setRunRewards(newRewards);
     } catch {
       // Offline or the action is unavailable: running code still works.
     }
@@ -186,16 +200,19 @@ export function TryItEditor({ initialCode, initialStdin = "", label, onRunComple
           or press <kbd className="rounded-sm border border-border bg-surface-secondary px-1 font-mono">Ctrl</kbd> +{" "}
           <kbd className="rounded-sm border border-border bg-surface-secondary px-1 font-mono">Enter</kbd> in the editor
         </span>
-        <p role="status" className="ml-auto empty:hidden">
-          {completedRunQuest && (
-            <span className="flex animate-pop-in items-center gap-1.5 rounded-full bg-success-subtle px-3 py-1 text-caption font-semibold text-success-emphasis">
-              <Target aria-hidden className="size-3.5" />
-              Quest complete: {completedRunQuest.title}
+        <p role="status" className="ml-auto flex flex-wrap justify-end gap-2 empty:hidden">
+          {runRewards.map((runReward) => (
+            <span
+              key={runReward.label}
+              className="flex animate-pop-in items-center gap-1.5 rounded-full bg-success-subtle px-3 py-1 text-caption font-semibold text-success-emphasis"
+            >
+              {runReward.isAchievement ? <Award aria-hidden className="size-3.5" /> : <Target aria-hidden className="size-3.5" />}
+              {runReward.label}
               <Gem aria-hidden className="size-3.5 text-info-emphasis" />
-              <span className="text-info-emphasis">+{completedRunQuest.rewardCrystals}</span>
+              <span className="text-info-emphasis">+{runReward.rewardCrystals}</span>
               <span className="sr-only"> crystals</span>
             </span>
-          )}
+          ))}
         </p>
       </div>
 

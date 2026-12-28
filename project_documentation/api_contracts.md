@@ -59,16 +59,24 @@ offered: it needs a paid Apple Developer Program membership.
 
 | Action | Input | Result (`types/progress.ts`) |
 |---|---|---|
-| `completeNode(nodeId, options?)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise`; `options.isKnowledgeCheckFirstTry` (boolean, lessons) | `{ status, reward? }`. `status`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. `reward` (`saved`/`already-saved`): `xpAwarded`, `totalXp`, `crystals`, `currentStreak`, `isStreakExtended`, `levelUp` (`{ level, title }` or `null`), `streakMilestone` (number or `null`), `streakFreezesUsed`, `isStreakFreezeEarned`, `questsCompleted` (`{ title, rewardCrystals }[]`). Revalidates `/journey` when XP was awarded |
+| `completeNode(nodeId, options?)` | roadmap node id (`lib/validations/progress.ts`), e.g. `python-fundamentals/strings/exercise`; `options.isKnowledgeCheckFirstTry` (boolean, lessons) | `{ status, reward? }`. `status`: `saved`, `already-saved`, `guest` (signed out; nothing saved), `locked` (earlier steps unfinished), `unknown`, `rate-limited`, `error`. `reward` (`saved`/`already-saved`): `xpAwarded`, `totalXp`, `crystals`, `currentStreak`, `isStreakExtended`, `levelUp` (`{ level, title }` or `null`), `streakMilestone` (number or `null`), `streakFreezesUsed`, `isStreakFreezeEarned`, `questsCompleted` (`{ title, rewardCrystals }[]`), `achievementsUnlocked` (`{ slug, title, rewardCrystals }[]`, from `sync_my_achievements()`; `crystals` includes their rewards). Revalidates `/journey` and `/profile` when XP was awarded |
 
 ### Gamification Server Actions (`services/gamification/actions.ts`)
 
 | Action | Input | Result |
 |---|---|---|
-| `recordCodeRun()` | none (called by the code editor after a run finishes, success or error) | `CompletedQuest[]` finished by this run; `[]` for guests, failures and rate-limited runs. Never awards XP |
+| `recordCodeRun(hasFigure?)` | `hasFigure`: the run drew a Matplotlib figure (called by the code editor after a run finishes, success or error) | `{ questsCompleted, achievementsUnlocked }` finished by this run; both empty for guests and failures. Never awards XP |
 | `buyStreakFreeze()` | none | `{ status, crystals?, streakFreezes? }`. `status`: `purchased`, `not-enough-crystals`, `max-freezes`, `guest`, `error`. Revalidates `/journey` and `/quests` after a purchase |
 
-Redirect allow-list (`lib/auth/redirect.ts`): `/journey`, `/quests`, `/learn...`,
+### Profile Server Actions (`services/profile/actions.ts`)
+
+| Action | Input | Result |
+|---|---|---|
+| `updateProfile(state, formData)` | `displayName` (2–32), `timeZone` (IANA, checked by the database), `scientificContext` (slug), `isLeagueOptOut` (checkbox) (`lib/validations/profile.ts`) | `AuthFormState`: field errors, or `success`. Revalidates `/profile`, `/journey`, `/quests` |
+| `saveScientificContext(slug)` | scientific context slug (header select) | `true` when saved to the account; `false` for guests and failures |
+| `deleteAccount(state, formData)` | `confirmation` = `DELETE` | Calls `delete_my_account()`, clears the session cookies and redirects to `/sign-in?account=deleted`; field error or `error` state otherwise |
+
+Redirect allow-list (`lib/auth/redirect.ts`): `/journey`, `/quests`, `/profile`, `/learn...`,
 `/reset-password`. Protocol-relative URLs, backslashes, other hosts and paths
 that normalise outside the list fall back to `/journey`.
 
@@ -108,7 +116,8 @@ Return address for Google and GitHub sign-in (set by `signInWithOAuth`).
 | Function | Returns | Notes |
 |---|---|---|
 | `getCurrentUser()` (`services/auth/`) | `{ id, email } \| null` | Verified with `auth.getClaims()`; memoised per request |
-| `getCurrentProfile()` (`services/profile/`) | `{ userId, email, displayName, timeZone } \| null` | RLS limits the query to the learner's row |
+| `getCurrentProfile()` (`services/profile/`) | `{ userId, email, displayName, timeZone, scientificContext, isLeagueOptOut } \| null` | RLS limits the query to the learner's row |
+| `getAchievementBadges(userId)` (`services/profile/`) | `AchievementBadge[]` | Every achievement, `unlockedAt` set for the learner's own unlocks; all locked for guests |
 | `getJourneyState()` (`services/gamification/`) | `JourneyState` (`types/gamification.ts`) | `isGuest` when signed out; roadmap uses saved progress |
 | `getCompletedNodeIds()` (`services/progress/`) | `string[]` | RLS limits rows to the learner; memoised per request |
 | `getLearnerStats(profile)` (`services/gamification/`) | `LearnerStats` | Reads `learner_stats`; streak shown as 0 once more local days are missed than freezes held |
@@ -194,13 +203,32 @@ once, when `completed_at` is first set.
 Security definer, `authenticated` only (`42501` otherwise). Creates and returns today's three
 quests in the learner's time zone.
 
-### `rpc record_code_run() → jsonb`
+### `rpc record_code_run(has_figure boolean = false) → jsonb`
 
-Security definer, `authenticated` only. `{ status: 'recorded' | 'rate_limited', quests_completed }`.
-At most one counted run every 3 seconds; quest progress only, never XP.
+Security definer, `authenticated` only. `{ status: 'recorded' | 'rate_limited', quests_completed, achievements_unlocked }`.
+At most one counted run every 3 seconds; quest progress only, never XP. `has_figure` sets
+`learner_stats.first_figure_at` (Plot Twist) even when the run is rate limited.
 
 ### `rpc buy_streak_freeze() → jsonb`
 
 Security definer, `authenticated` only. Price 20 crystals, at most 2 held, checked under a row
 lock. `{ status: 'purchased' | 'not_enough_crystals' | 'max_freezes', crystals, streak_freezes }`.
 Covered by `supabase/tests/daily-quests.db.test.ts`.
+
+### `public.achievements`, `public.user_achievements`
+
+`achievements` (`slug`, `reward_crystals`, `sort_order`) is readable by everyone and must match
+`lib/gamification/achievements.ts` (titles and descriptions live there). `user_achievements`
+(`user_id`, `achievement_slug`, `unlocked_at`): learners select their own rows only; no writes.
+
+### `rpc sync_my_achievements() → jsonb`
+
+Security definer, `authenticated` only (`42501` otherwise). Unlocks every achievement the learner
+has earned from facts already stored (code runs, figures, completed nodes, longest streak), pays
+each reward once, and returns `{ achievements_unlocked: [{ slug, reward_crystals }], crystals }`.
+Safe to call at any time. The internal `sync_achievements(uuid)` is `service_role` only.
+
+### `rpc delete_my_account() → void`
+
+Security definer, `authenticated` only. Deletes the caller's `auth.users` row; every learner
+table cascades. Covered by `supabase/tests/achievements.db.test.ts`.
