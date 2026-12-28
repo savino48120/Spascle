@@ -269,7 +269,8 @@ Done when: rollover tested on a fixture week; opted-out users never appear in co
 ## 6. Deploying to a hosted Supabase project
 
 1. Vercel env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`.
-2. Database: `npx supabase link --project-ref <ref>`, then `npx supabase db push --include-seed`
+2. Database: `npx supabase link --project-ref <ref>`, then `npx supabase db push --remote --include-seed`
+   (CLI v3 targets the local stack unless `--remote` is given; run `--dry-run` first)
    (the seed fills `course_nodes`; without it every completion returns `unknown`). Re-run with
    `--include-seed` whenever lessons are added.
 3. Auth → URL configuration: Site URL = the production URL; redirect URLs include
@@ -277,6 +278,13 @@ Done when: rollover tested on a fixture week; opted-out users never appear in co
 4. Auth → Providers: enable Google and GitHub with their client ID and secret. Register
    `https://<project-ref>.supabase.co/auth/v1/callback` as the callback in each provider's console.
 5. Copy the three email templates and the password rules from `supabase/config.jsonc`; set up SMTP.
+
+**Production status (28 Dec 2026).** Project `fyfjmpwcnvifgrcmzsrp` (eu-central-1). Steps 1–4 done:
+Vercel env set for Production only (previews run without accounts); all four migrations and
+the seed applied; Site URL `https://spascle.vercel.app` with redirect `https://spascle.vercel.app/**`;
+Google (app published, no logo so no verification) and GitHub enabled. Legal pages at `/privacy`
+and `/terms` are linked from Google's consent screen. Step 5 (email templates, password rules,
+SMTP) is still open: Supabase's built-in mailer allows only a few emails per hour.
 
 ## 5. Traceability
 
