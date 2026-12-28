@@ -21,7 +21,6 @@ XP is earned only for learning actions.
 | Pass a lesson's coding exercise | 15 | First pass only |
 | Pass a knowledge check first try | +5 bonus | |
 | Complete a module lab | 40 | |
-| Complete a daily quest | 5–20 | Defined per quest |
 | Review an already-completed lesson, exercise or lab | 2 | Once per step per day, max 5 reviews per day |
 
 Rules:
@@ -53,7 +52,10 @@ returns `{ level, title, xpIntoLevel, xpForNextLevel, xpToNextLevel }`.
 - A day counts when the learner earns **at least 10 XP** that calendar day in
   their **own time zone** (stored on the profile).
 - The streak resets to 0 after a full missed day, unless a **streak freeze** is
-  available (earned 1 per 7-day streak, hold max 2).
+  available. Freezes are earned at every 7th streak day or bought for 20 crystals,
+  max 2 held. Each covers one missed day and is used up automatically on the next
+  counted day; if there aren't enough to cover the gap, none are used and the
+  streak restarts at 1.
 - Milestones at 3, 7, 14, 30, 50, 100 days trigger a celebration and Spascle's
   "cheer" pose.
 
@@ -77,18 +79,21 @@ the prototype only as a design placeholder and should become either:
 
 ## 6. Daily quests
 
-Three quests a day, chosen deterministically from a pool per user per date
-(seeded by `user_id + local_date`), so refreshing doesn't reroll them.
+Three quests a day, chosen deterministically per user per local date (seeded by
+`user_id + local_date + slot`) and stored on first use, so refreshing never
+rerolls them. Quests reward **crystals, not XP** (built in M5).
 
-Example pool:
+| Slot | Quest | Target | Reward |
+|---|---|---|---|
+| 1 | Earn XP | 20 / 30 / 50 XP | 5 / 10 / 15 crystals |
+| 2 | Complete lessons | 1 / 2 / 3 | 5 / 10 / 15 crystals |
+| 3 | Run code in any editor | 3 runs | 5 crystals |
+| 3 | Pass a coding exercise | 1 | 10 crystals |
+| 3 | Ace a knowledge check first try | 1 | 10 crystals |
 
-| Quest | Target | Reward |
-|---|---|---|
-| Earn XP | 20 / 30 / 50 XP | 5 / 10 / 15 crystals |
-| Complete lessons | 1 / 2 / 3 | 5 / 10 / 15 crystals |
-| Run code in "Try it" | 3 runs | 5 crystals |
-| Pass an exercise first try | 1 | 10 crystals |
-| Perfect knowledge check | 1 | 10 crystals |
+Slot 3 picks one of its three. "Pass an exercise first try" from the original
+pool became "pass a coding exercise": the browser doesn't report exercise
+attempts yet. Code runs count at most once every 3 seconds and never give XP.
 
 ## 7. Leagues (Phase 5)
 
@@ -99,16 +104,22 @@ Platinum → Titanium → Palladium**.
 - Top 7 promote, bottom 5 demote (none demote from Copper).
 - Learners can opt out of leagues and still keep XP and streaks.
 
-## 8. Achievements (Phase 4)
+## 8. Achievements (built in M6)
 
-| Achievement | Unlock |
-|---|---|
-| First Run | Run your first Python program |
-| Hello, Lab | Complete your first lab |
-| Array Wrangler | Finish the NumPy module |
-| Plot Twist | Make your first Matplotlib chart |
-| Steady Hands | 7-day streak |
-| Unbreakable | 30-day streak |
+| Achievement | Unlock (what the database checks) | Reward |
+|---|---|---|
+| First Run | Run your first Python program (any counted code run) | 5 crystals |
+| Hello, Lab | Complete your first lab (any completed `lab` node) | 20 crystals |
+| Array Wrangler | Finish the NumPy lessons (`scientific-python/array-operations/exercise`, the last NumPy step; roadmap order covers the rest) | 15 crystals |
+| Plot Twist | Draw your first Matplotlib chart (a run reported with a figure) | 10 crystals |
+| Steady Hands | 7-day streak (longest streak, so a broken streak still counts) | 15 crystals |
+| Unbreakable | 30-day streak (longest streak) | 50 crystals |
+
+Each achievement unlocks once and pays its crystals once. Unlocks are derived
+from stored facts, so they are checked after every completion and code run and
+can catch up later (e.g. a learner who reached 7 days before M6 unlocks Steady
+Hands on their next completion). Achievements give crystals, not XP. Hello, Lab
+can't be earned until the first lab is published.
 
 ## 9. Roadmap node states
 

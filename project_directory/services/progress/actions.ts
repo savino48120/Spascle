@@ -2,9 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { ROUTES } from "@/lib/constants/routes";
-import { toNodeCompletionResult } from "@/lib/gamification/completion-result";
+import { toNodeCompletionResult, withUnlockedAchievements } from "@/lib/gamification/completion-result";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { completeNodeResponseSchema, nodeCompletionOptionsSchema, roadmapNodeIdSchema } from "@/lib/validations/progress";
+import {
+  completeNodeResponseSchema,
+  nodeCompletionOptionsSchema,
+  roadmapNodeIdSchema,
+  syncAchievementsResponseSchema,
+} from "@/lib/validations/progress";
 import { getCurrentUser } from "@/services/auth/get-current-user";
 import type { NodeCompletionResult } from "@/types/progress";
 
@@ -13,7 +18,8 @@ import type { NodeCompletionResult } from "@/types/progress";
  * exercise or lab) and awards XP. A public endpoint: input is validated here,
  * the user is verified with `getClaims()`, and `complete_node()` in the
  * database enforces publication, roadmap order, idempotency, rate and review
- * limits, and updates XP, crystals and the streak.
+ * limits, and updates XP, crystals and the streak. After an award,
+ * `sync_my_achievements()` unlocks any achievement the learner has now earned.
  *
  * @param nodeId - Roadmap node id, e.g. `python-fundamentals/strings/exercise`.
  * @param options - Facts reported by the browser, e.g. a first-try knowledge check (decision D3).
@@ -46,6 +52,16 @@ export async function completeNode(nodeId: unknown, options?: unknown): Promise<
   }
 
   const completionResult = toNodeCompletionResult(parsedResponse.data);
-  if (completionResult.reward && completionResult.reward.xpAwarded > 0) revalidatePath(ROUTES.journey);
-  return completionResult;
+  if (!completionResult.reward || completionResult.reward.xpAwarded === 0) return completionResult;
+
+  revalidatePath(ROUTES.journey);
+  revalidatePath(ROUTES.profile);
+  const { data: syncResponse, error: syncError } = await supabase.rpc("sync_my_achievements");
+  const parsedSyncResponse = syncAchievementsResponseSchema.safeParse(syncResponse);
+  if (syncError || !parsedSyncResponse.success) {
+    // The completion is saved; achievements catch up on the next sync.
+    console.error("[achievements] sync_my_achievements failed:", syncError?.code ?? "unexpected shape");
+    return completionResult;
+  }
+  return withUnlockedAchievements(completionResult, parsedSyncResponse.data);
 }

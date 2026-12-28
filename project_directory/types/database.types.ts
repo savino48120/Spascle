@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "course_nodes": {
+            "achievements": {
+                  Row: {
+                    "reward_crystals": number,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "reward_crystals": number,"slug": string,"sort_order": number
+                  }
+                  Update: {
+                    "reward_crystals"?: number,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"course_nodes": {
                   Row: {
                     "course_slug": string,"id": string,"is_published": boolean,"module_slug": string,"node_type": string,"position": number,"updated_at": string
                   }
@@ -37,16 +51,30 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"learner_stats": {
+                },"daily_quests": {
                   Row: {
-                    "crystals": number,"current_streak": number,"last_active_date": string | null,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                    "completed_at": string | null,"progress": number,"quest_date": string,"quest_kind": string,"reward_crystals": number,"slot": number,"target": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                    "completed_at"?: string | null,"progress"?: number,"quest_date": string,"quest_kind": string,"reward_crystals": number,"slot": number,"target": number,"user_id": string
                   }
                   Update: {
-                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
+                    "completed_at"?: string | null,"progress"?: number,"quest_date"?: string,"quest_kind"?: string,"reward_crystals"?: number,"slot"?: number,"target"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"learner_stats": {
+                  Row: {
+                    "crystals": number,"current_streak": number,"first_figure_at": string | null,"last_active_date": string | null,"last_code_run_at": string | null,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "crystals"?: number,"current_streak"?: number,"first_figure_at"?: string | null,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "crystals"?: number,"current_streak"?: number,"first_figure_at"?: string | null,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -85,6 +113,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"user_achievements": {
+                  Row: {
+                    "achievement_slug": string,"unlocked_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achievement_slug": string,"unlocked_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "achievement_slug"?: string,"unlocked_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_achievements_achievement_slug_fkey"
+      columns: ["achievement_slug"]
+isOneToOne: false
+      referencedRelation: "achievements"
+      referencedColumns: ["slug"]
+    }
+                  ]
                 },"xp_events": {
                   Row: {
                     "amount": number,"created_at": string,"id": number,"idempotency_key": string,"source_id": string,"source_type": string,"user_id": string
@@ -105,11 +153,55 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "award_xp":
+            "advance_daily_quests":
+{ Args: { "advanced_kind": string,"amount": number,"for_date": string,"target_user_id": string }; Returns: Json
+                           },
+"award_xp":
 { Args: { "award_idempotency_key": string,"occurred_at"?: string,"target_user_id": string,"xp_amount": number,"xp_source_id": string,"xp_source_type": string }; Returns: Json
+                           },
+"buy_streak_freeze":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "complete_node":
 { Args: { "is_knowledge_check_first_try"?: boolean,"target_node_id": string }; Returns: Json
+                           },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"ensure_daily_quests":
+{ Args: { "for_date": string,"target_user_id": string }; Returns: undefined
+                           },
+"get_daily_quests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "completed_at": string | null,
+"progress": number,
+"quest_date": string,
+"quest_kind": string,
+"reward_crystals": number,
+"slot": number,
+"target": number,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "daily_quests"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"learner_local_date":
+{ Args: { "moment"?: string,"target_user_id": string }; Returns: string
+                           },
+"quest_pick":
+{ Args: { "option_count": number,"quest_date": string,"slot": number,"target_user_id": string }; Returns: number
+                           },
+"record_code_run":
+{ Args: { "has_figure"?: boolean }; Returns: Json
+                           },
+"sync_achievements":
+{ Args: { "target_user_id": string }; Returns: Json
+                           },
+"sync_my_achievements":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            }
           }
           Enums: {

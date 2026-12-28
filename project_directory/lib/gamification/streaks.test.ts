@@ -33,6 +33,12 @@ describe("getDisplayedStreak", () => {
     expect(getDisplayedStreak({ currentStreak: 5, lastActiveDate: "2026-03-08" }, "UTC", now)).toEqual({ currentStreak: 0, hasStreakToday: false });
   });
 
+  it("keeps the streak while freezes cover every missed day", () => {
+    const missedTwoDays = { currentStreak: 9, lastActiveDate: "2026-03-07" };
+    expect(getDisplayedStreak({ ...missedTwoDays, streakFreezes: 2 }, "UTC", now).currentStreak).toBe(9);
+    expect(getDisplayedStreak({ ...missedTwoDays, streakFreezes: 1 }, "UTC", now).currentStreak).toBe(0);
+  });
+
   it("works out 'yesterday' in the learner's zone, across month ends and DST", () => {
     const tokyoMorning = new Date("2026-03-31T22:00:00Z"); // 1 April, 07:00 in Tokyo
     expect(getDisplayedStreak({ currentStreak: 2, lastActiveDate: "2026-03-31" }, "Asia/Tokyo", tokyoMorning).currentStreak).toBe(2);

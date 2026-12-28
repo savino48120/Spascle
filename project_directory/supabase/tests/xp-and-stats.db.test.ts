@@ -13,6 +13,7 @@ interface CompletionResult {
   crystals?: number;
   current_streak?: number;
   is_streak_extended?: boolean;
+  quests_completed?: { reward_crystals: number }[];
 }
 
 const testLearners: TestLearner[] = [];
@@ -64,7 +65,10 @@ describe("XP from complete_node", () => {
   it("awards each node type's XP once, with crystals and a first streak day", async () => {
     const learner = await newLearner();
     const firstResult = await completeNode(learner, firstLessonId);
-    expect(firstResult).toMatchObject({ status: "completed", xp_awarded: 10, previous_total_xp: 0, total_xp: 10, crystals: 1, current_streak: 1, is_streak_extended: true });
+    expect(firstResult).toMatchObject({ status: "completed", xp_awarded: 10, previous_total_xp: 0, total_xp: 10, current_streak: 1, is_streak_extended: true });
+    // 1 crystal for 10 XP, plus any daily quest this lesson finished (M5).
+    const questCrystals = (firstResult.quests_completed ?? []).reduce((total, completedQuest) => total + completedQuest.reward_crystals, 0);
+    expect(firstResult.crystals).toBe(1 + questCrystals);
 
     const exerciseIndex = publishedNodes.findIndex((catalogueNode) => catalogueNode.nodeType === "exercise");
     for (const catalogueNode of publishedNodes.slice(1, exerciseIndex)) await completeNode(learner, catalogueNode.id);

@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,13 +31,20 @@ export const metadata: Metadata = {
 };
 
 async function SignInContent({ searchParams }: PageProps<"/sign-in">) {
-  const { next, error } = await searchParams;
+  const { next, error, account } = await searchParams;
   const nextPath = typeof next === "string" ? getSafeRedirectPath(next) : undefined;
   if (await getCurrentUser()) redirect(nextPath ?? ROUTES.journey);
   const signInError = typeof error === "string" ? SIGN_IN_ERRORS[error] : undefined;
 
   return (
     <>
+      {account === "deleted" && (
+        <Alert tone="success" role="status">
+          <CircleCheck aria-hidden />
+          <AlertTitle>Your account is deleted</AlertTitle>
+          <AlertDescription>Your progress, XP and profile have been removed. You can keep learning as a guest.</AlertDescription>
+        </Alert>
+      )}
       {signInError && (
         <Alert tone="error" role="alert">
           <CircleAlert aria-hidden />

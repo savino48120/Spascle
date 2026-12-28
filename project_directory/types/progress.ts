@@ -1,3 +1,5 @@
+import type { UnlockedAchievement } from "@/types/gamification";
+
 /**
  * Outcome of `completeNode`, shown in the celebration dialog.
  *
@@ -22,6 +24,20 @@ export interface NodeCompletionReward {
   levelUp: { level: number; title: string } | null;
   /** Set when the streak just reached a milestone (3, 7, 14, 30, 50, 100). */
   streakMilestone: number | null;
+  /** Freezes used up to keep the streak alive across missed days. */
+  streakFreezesUsed: number;
+  /** A freeze was earned for reaching a 7th streak day. */
+  isStreakFreezeEarned: boolean;
+  /** Daily quests this completion finished (their crystals are already in `crystals`). */
+  questsCompleted: CompletedQuest[];
+  /** Achievements this completion unlocked (their crystals are already in `crystals`). */
+  achievementsUnlocked: UnlockedAchievement[];
+}
+
+/** A daily quest that has just been finished. */
+export interface CompletedQuest {
+  title: string;
+  rewardCrystals: number;
 }
 
 export interface NodeCompletionResult {

@@ -20,6 +20,10 @@ export const ROUTES = {
   learn: "/learn",
   /** Gamified learning roadmap (gamification/journey_page_ui_spec.md). */
   journey: "/journey",
+  /** Daily quests and the streak freeze shop (M5). */
+  quests: "/quests",
+  /** Learner profile: settings, stats, badges and account deletion (M6). */
+  profile: "/profile",
   signIn: "/sign-in",
   signUp: "/sign-up",
   forgotPassword: "/forgot-password",

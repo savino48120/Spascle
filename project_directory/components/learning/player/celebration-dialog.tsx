@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronsUp, CircleAlert, CircleCheck, Flame, Route, Trophy, Zap } from "lucide-react";
+import { ArrowRight, Award, ChevronsUp, CircleAlert, CircleCheck, Flame, Gem, Route, Snowflake, Target, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
@@ -8,7 +8,8 @@ import { SpascleMascot } from "@/components/gamification/mascot/spascle-mascot";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils";
-import type { NodeCompletionResult, NodeCompletionStatus } from "@/types/progress";
+import type { UnlockedAchievement } from "@/types/gamification";
+import type { CompletedQuest, NodeCompletionResult, NodeCompletionStatus } from "@/types/progress";
 
 const CONFETTI_COLOURS = ["bg-secondary", "bg-node-current", "bg-xp", "bg-crystal", "bg-success", "bg-streak"] as const;
 
@@ -115,11 +116,62 @@ function LevelUpBanner({ level, title }: { level: number; title: string }) {
   );
 }
 
+interface EarnedReward {
+  kindLabel: string;
+  title: string;
+  rewardCrystals: number;
+  isAchievement: boolean;
+}
+
+/** Achievements unlocked and daily quests finished by this completion, with their crystals. */
+function RewardsEarnedList({
+  achievementsUnlocked,
+  questsCompleted,
+}: {
+  achievementsUnlocked: UnlockedAchievement[];
+  questsCompleted: CompletedQuest[];
+}) {
+  const earnedRewards: EarnedReward[] = [
+    ...achievementsUnlocked.map((achievement) => ({ kindLabel: "Achievement unlocked:", title: achievement.title, rewardCrystals: achievement.rewardCrystals, isAchievement: true })),
+    ...questsCompleted.map((quest) => ({ kindLabel: "Quest complete:", title: quest.title, rewardCrystals: quest.rewardCrystals, isAchievement: false })),
+  ];
+  if (earnedRewards.length === 0) return null;
+
+  return (
+    <ul aria-label="Achievements and quests completed" className="flex w-full flex-col gap-2">
+      {earnedRewards.map((earnedReward) => (
+        <li
+          key={`${earnedReward.kindLabel}${earnedReward.title}`}
+          className={cn(
+            "flex animate-pop-in items-center gap-3 rounded-2xl border px-4 py-2.5 text-left [animation-delay:0.6s]",
+            earnedReward.isAchievement ? "border-secondary-subtle-border bg-secondary-subtle" : "border-border bg-surface-secondary",
+          )}
+        >
+          {earnedReward.isAchievement ? (
+            <Award aria-hidden className="size-5 shrink-0 text-secondary-emphasis" />
+          ) : (
+            <Target aria-hidden className="size-5 shrink-0 text-success-emphasis" />
+          )}
+          <span className="flex-1 text-body-sm">
+            <span className="font-semibold text-foreground">{earnedReward.kindLabel}</span>{" "}
+            <span className="text-foreground-secondary">{earnedReward.title}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-info-emphasis">
+            <Gem aria-hidden className="size-4" />+{earnedReward.rewardCrystals}
+            <span className="sr-only"> crystals</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * Celebration shown when a lesson or exercise is finished (M3a): Spascle
  * cheering, confetti, the XP earned and a call to action to continue, plus
  * whether the step was saved to the learner's journey (M3b), and level-up and
- * streak moments from the server's reward (M4).
+ * streak moments from the server's reward (M4), finished daily quests and
+ * streak freezes earned or used (M5), and unlocked achievements (M6).
  * Focus starts on "Continue"; Escape or "Stay here" closes it. Confetti and
  * motion are skipped under `prefers-reduced-motion`.
  */
@@ -176,6 +228,18 @@ export function CelebrationDialog({
                 {streakLabel}
               </li>
             )}
+            {reward?.isStreakFreezeEarned && (
+              <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-info-subtle px-3 py-1.5 text-body-sm font-bold text-info-emphasis [animation-delay:0.32s]">
+                <Snowflake aria-hidden className="size-4" />
+                Streak freeze earned
+              </li>
+            )}
+            {reward && reward.streakFreezesUsed > 0 && (
+              <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-info-subtle px-3 py-1.5 text-body-sm font-bold text-info-emphasis [animation-delay:0.32s]">
+                <Snowflake aria-hidden className="size-4" />
+                {reward.streakFreezesUsed === 1 ? "A freeze saved your streak" : `${reward.streakFreezesUsed} freezes saved your streak`}
+              </li>
+            )}
             {highlight && (
               <li className="flex animate-pop-in items-center gap-1.5 rounded-full bg-success-subtle px-3 py-1.5 text-body-sm font-bold text-success-emphasis [animation-delay:0.35s]">
                 <Trophy aria-hidden className="size-4" />
@@ -185,6 +249,7 @@ export function CelebrationDialog({
           </ul>
 
           {reward?.levelUp && <LevelUpBanner level={reward.levelUp.level} title={reward.levelUp.title} />}
+          {reward && <RewardsEarnedList achievementsUnlocked={reward.achievementsUnlocked} questsCompleted={reward.questsCompleted} />}
           <CompletionNotice completionStatus={completionResult?.status ?? null} />
           {accountPrompt}
 
