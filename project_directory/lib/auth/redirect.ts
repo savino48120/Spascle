@@ -1,7 +1,7 @@
 import { ROUTES } from "@/lib/constants/routes";
 
 /** Internal sections a sign-in may return to. Everything else falls back. */
-const ALLOWED_REDIRECT_PREFIXES = [ROUTES.journey, ROUTES.learn, ROUTES.resetPassword] as const;
+const ALLOWED_REDIRECT_PREFIXES = [ROUTES.journey, ROUTES.quests, ROUTES.learn, ROUTES.resetPassword] as const;
 
 /**
  * Returns a safe internal path to redirect to after an auth step, so a crafted

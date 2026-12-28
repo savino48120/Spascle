@@ -10,6 +10,13 @@ export const nodeCompletionOptionsSchema = z
   .object({ isKnowledgeCheckFirstTry: z.boolean().optional() })
   .optional();
 
+/** A quest finished by an award (`quests_completed` items). */
+export const completedQuestSchema = z.object({
+  quest_kind: z.string().max(40),
+  target: z.number().int().positive(),
+  reward_crystals: z.number().int().positive(),
+});
+
 const awardFieldsSchema = z.object({
   xp_awarded: z.number().int().nonnegative(),
   previous_total_xp: z.number().int().nonnegative(),
@@ -17,6 +24,10 @@ const awardFieldsSchema = z.object({
   crystals: z.number().int().nonnegative(),
   current_streak: z.number().int().nonnegative(),
   is_streak_extended: z.boolean(),
+  streak_freezes: z.number().int().min(0).max(2),
+  streak_freezes_used: z.number().int().nonnegative(),
+  is_streak_freeze_earned: z.boolean(),
+  quests_completed: z.array(completedQuestSchema),
 });
 
 /** The jsonb returned by the `complete_node` database function. */

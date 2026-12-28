@@ -37,16 +37,30 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"learner_stats": {
+                },"daily_quests": {
                   Row: {
-                    "crystals": number,"current_streak": number,"last_active_date": string | null,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                    "completed_at": string | null,"progress": number,"quest_date": string,"quest_kind": string,"reward_crystals": number,"slot": number,"target": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                    "completed_at"?: string | null,"progress"?: number,"quest_date": string,"quest_kind": string,"reward_crystals": number,"slot": number,"target": number,"user_id": string
                   }
                   Update: {
-                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
+                    "completed_at"?: string | null,"progress"?: number,"quest_date"?: string,"quest_kind"?: string,"reward_crystals"?: number,"slot"?: number,"target"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"learner_stats": {
+                  Row: {
+                    "crystals": number,"current_streak": number,"last_active_date": string | null,"last_code_run_at": string | null,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "crystals"?: number,"current_streak"?: number,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -105,11 +119,46 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "award_xp":
+            "advance_daily_quests":
+{ Args: { "advanced_kind": string,"amount": number,"for_date": string,"target_user_id": string }; Returns: Json
+                           },
+"award_xp":
 { Args: { "award_idempotency_key": string,"occurred_at"?: string,"target_user_id": string,"xp_amount": number,"xp_source_id": string,"xp_source_type": string }; Returns: Json
+                           },
+"buy_streak_freeze":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "complete_node":
 { Args: { "is_knowledge_check_first_try"?: boolean,"target_node_id": string }; Returns: Json
+                           },
+"ensure_daily_quests":
+{ Args: { "for_date": string,"target_user_id": string }; Returns: undefined
+                           },
+"get_daily_quests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "completed_at": string | null,
+"progress": number,
+"quest_date": string,
+"quest_kind": string,
+"reward_crystals": number,
+"slot": number,
+"target": number,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "daily_quests"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"learner_local_date":
+{ Args: { "moment"?: string,"target_user_id": string }; Returns: string
+                           },
+"quest_pick":
+{ Args: { "option_count": number,"quest_date": string,"slot": number,"target_user_id": string }; Returns: number
+                           },
+"record_code_run":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            }
           }
           Enums: {
