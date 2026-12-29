@@ -24,25 +24,17 @@ export function getLeagueTierName(tier: number): string {
 }
 
 /**
- * When the league week containing `now` ends: the next Monday, 00:00 UTC.
- *
- * @returns An ISO timestamp.
+ * A learner's league before they have any saved progress: Copper, not yet
+ * placed. It reads no clock, so guest pages can still be prerendered.
  */
-export function getLeagueWeekEnd(now: Date = new Date()): string {
-  const daysSinceMonday = (now.getUTCDay() + 6) % 7;
-  const weekStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - daysSinceMonday);
-  return new Date(weekStart + 7 * 24 * 60 * 60 * 1000).toISOString();
-}
-
-/** A learner's league before they have any saved progress: Copper, not yet placed. */
-export function createStarterLeagueStanding(now: Date = new Date()): LeagueStanding {
+export function createStarterLeagueStanding(): LeagueStanding {
   return {
     tier: 1,
     tierName: getLeagueTierName(1),
     rank: null,
     weeklyXp: 0,
     isOptedOut: false,
-    weekEndsAt: getLeagueWeekEnd(now),
+    weekEndsAt: null,
     leaderboard: [],
     lastWeek: null,
   };

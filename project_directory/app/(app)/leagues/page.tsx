@@ -103,7 +103,7 @@ export default async function LeaguesPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="text-h2">{league.tierName}</h1>
           <p className="text-body-sm opacity-90">{describeLeagueHeader(league, isGuest)}</p>
-          {!isGuest && !league.isOptedOut && (
+          {league.weekEndsAt && !league.isOptedOut && (
             <p className="flex items-center gap-1.5 text-caption opacity-90">
               <CalendarClock aria-hidden className="size-4" />
               Week ends {formatTimeLeft(league.weekEndsAt, new Date())} (Monday 00:00 UTC)

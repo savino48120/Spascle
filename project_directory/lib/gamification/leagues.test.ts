@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createStarterLeagueStanding, getLeagueTierName, getLeagueWeekEnd, getLeagueZone, toLeagueStanding } from "./leagues";
+import { createStarterLeagueStanding, getLeagueTierName, getLeagueZone, toLeagueStanding } from "./leagues";
 
 describe("getLeagueTierName", () => {
   it("names tiers from Copper to Palladium and clamps out-of-range values", () => {
@@ -8,14 +8,6 @@ describe("getLeagueTierName", () => {
     expect(getLeagueTierName(7)).toBe("Palladium League");
     expect(getLeagueTierName(0)).toBe("Copper League");
     expect(getLeagueTierName(9)).toBe("Palladium League");
-  });
-});
-
-describe("getLeagueWeekEnd", () => {
-  it("ends the week on the next Monday at 00:00 UTC", () => {
-    expect(getLeagueWeekEnd(new Date("2026-12-29T15:00:00Z"))).toBe("2027-01-04T00:00:00.000Z");
-    expect(getLeagueWeekEnd(new Date("2027-01-03T23:59:00Z"))).toBe("2027-01-04T00:00:00.000Z");
-    expect(getLeagueWeekEnd(new Date("2027-01-04T00:00:00Z"))).toBe("2027-01-11T00:00:00.000Z");
   });
 });
 
@@ -63,6 +55,6 @@ describe("toLeagueStanding", () => {
   });
 
   it("starts guests and new learners in Copper, unplaced", () => {
-    expect(createStarterLeagueStanding(new Date("2026-12-29T00:00:00Z"))).toMatchObject({ tier: 1, rank: null, leaderboard: [] });
+    expect(createStarterLeagueStanding()).toMatchObject({ tier: 1, rank: null, leaderboard: [], weekEndsAt: null });
   });
 });
