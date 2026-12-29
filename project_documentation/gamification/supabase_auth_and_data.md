@@ -114,7 +114,8 @@ create table public.learner_stats (
 );
 
 -- Phase 4: daily_quests, quest_progress, achievements, user_achievements
--- Phase 5: leagues, league_memberships (weekly), league_weekly_xp (view)
+-- Phase 5 (built in M7): league_cohorts, league_memberships, learner_stats.league_tier;
+-- weekly XP is computed from xp_events by weekly_xp(), not stored
 ```
 
 ## 4. Row Level Security
@@ -161,8 +162,9 @@ Writes go through Postgres functions called from Server Actions:
 - Exercise passes: learner code runs in the browser (Pyodide), so the server
   cannot re-check output today. MVP (decision D3): accept the client-reported
   pass, with node validation, prerequisites, idempotency and rate limiting in
-  `complete_node`. Before leagues (M7), either verify on a server-side runner
-  or exclude exercise XP from league scores.
+  `complete_node`. Revisited for leagues (M7, 29 Dec 2026): all XP counts,
+  because every source is once per node or capped per day (see the leagues
+  migration header). Revisit if the course grows a lot or cheating shows up.
 - Step 2 ("validate node exists") needs a `course_nodes` catalogue table,
   seeded from `data/python-course.ts` and `data/coding-exercises/` by a script
   (M3). The TypeScript files stay the content source of truth.
