@@ -122,6 +122,7 @@ Return address for Google and GitHub sign-in (set by `signInWithOAuth`).
 | `getCompletedNodeIds()` (`services/progress/`) | `string[]` | RLS limits rows to the learner; memoised per request |
 | `getLearnerStats(profile)` (`services/gamification/`) | `LearnerStats` | Reads `learner_stats`; streak shown as 0 once more local days are missed than freezes held |
 | `getDailyQuests()` (`services/gamification/`) | `DailyQuest[] \| null` | Calls `get_daily_quests()`; `null` on failure (starter quests shown) |
+| `getMyLeague()` (`services/gamification/`) | `LeagueStanding \| null` | Calls `get_my_league()`, validates it (`lib/validations/leagues.ts`); `null` on failure (starter Copper standing shown) |
 | `getEnabledOAuthProviders()` (`services/auth/`) | `OAuthProvider[]` | From Supabase's public settings endpoint; cached (`cacheLife("minutes")`) |
 
 ---
@@ -232,3 +233,26 @@ Safe to call at any time. The internal `sync_achievements(uuid)` is `service_rol
 
 Security definer, `authenticated` only. Deletes the caller's `auth.users` row; every learner
 table cascades. Covered by `supabase/tests/achievements.db.test.ts`.
+
+### `public.league_cohorts`, `public.league_memberships`
+
+RLS on, no policies and no grants: clients can't read them. Written by the `xp_events`
+insert trigger (`join_league_week()`: first XP of a UTC week, not opted out, newest open cohort
+of the learner's tier under 30) and by `close_finished_leagues()`. `learner_stats.league_tier`
+(1 Copper … 7 Palladium) holds the current tier. Opting out deletes the learner's memberships in
+open cohorts (trigger on `profiles.is_league_opt_out`).
+
+### `rpc get_my_league() → jsonb`
+
+Security definer, `authenticated` only (`42501` otherwise). Returns `{ tier, week_start,
+week_ends_at, weekly_xp, is_opted_out, rank, leaderboard: [{ rank, display_name, weekly_xp,
+is_me }], last_week: { tier, rank, outcome } | null }`. Other learners' names go through
+`league_display_name()` ("Ada L.", links and emails become "Learner"); no ids are returned.
+Covered by `supabase/tests/leagues.db.test.ts`.
+
+### `close_finished_leagues(as_of timestamptz = now()) → integer` (`service_role` only)
+
+Ranks every open cohort whose week ended before `as_of` (weekly XP desc, then join time), sets
+`final_rank`, `final_xp` and `outcome`, moves tiers (top 7 up unless Palladium, bottom 5 down
+unless Copper) and closes the cohort. Idempotent. Scheduled by `pg_cron` job
+`close-finished-leagues` at 00:05 UTC every Monday.

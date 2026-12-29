@@ -24,6 +24,8 @@ export const ROUTES = {
   quests: "/quests",
   /** Learner profile: settings, stats, badges and account deletion (M6). */
   profile: "/profile",
+  /** Weekly league leaderboard (M7). */
+  leagues: "/leagues",
   signIn: "/sign-in",
   signUp: "/sign-up",
   forgotPassword: "/forgot-password",

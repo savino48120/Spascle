@@ -65,16 +65,50 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"learner_stats": {
+                },"league_cohorts": {
                   Row: {
-                    "crystals": number,"current_streak": number,"first_figure_at": string | null,"last_active_date": string | null,"last_code_run_at": string | null,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                    "closed_at": string | null,"created_at": string,"id": number,"tier": number,"week_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "crystals"?: number,"current_streak"?: number,"first_figure_at"?: string | null,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                    "closed_at"?: string | null,"created_at"?: string,"id"?: never,"tier": number,"week_start": string
                   }
                   Update: {
-                    "crystals"?: number,"current_streak"?: number,"first_figure_at"?: string | null,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
+                    "closed_at"?: string | null,"created_at"?: string,"id"?: never,"tier"?: number,"week_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"league_memberships": {
+                  Row: {
+                    "cohort_id": number,"final_rank": number | null,"final_xp": number | null,"joined_at": string,"outcome": string | null,"user_id": string,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cohort_id": number,"final_rank"?: number | null,"final_xp"?: number | null,"joined_at"?: string,"outcome"?: string | null,"user_id": string,"week_start": string
+                  }
+                  Update: {
+                    "cohort_id"?: number,"final_rank"?: number | null,"final_xp"?: number | null,"joined_at"?: string,"outcome"?: string | null,"user_id"?: string,"week_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "league_memberships_cohort_id_fkey"
+      columns: ["cohort_id"]
+isOneToOne: false
+      referencedRelation: "league_cohorts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"learner_stats": {
+                  Row: {
+                    "crystals": number,"current_streak": number,"first_figure_at": string | null,"last_active_date": string | null,"last_code_run_at": string | null,"league_tier": number,"longest_streak": number,"streak_freezes": number,"total_xp": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "crystals"?: number,"current_streak"?: number,"first_figure_at"?: string | null,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"league_tier"?: number,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "crystals"?: number,"current_streak"?: number,"first_figure_at"?: string | null,"last_active_date"?: string | null,"last_code_run_at"?: string | null,"league_tier"?: number,"longest_streak"?: number,"streak_freezes"?: number,"total_xp"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -162,6 +196,9 @@ isOneToOne: false
 "buy_streak_freeze":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"close_finished_leagues":
+{ Args: { "as_of"?: string }; Returns: number
+                           },
 "complete_node":
 { Args: { "is_knowledge_check_first_try"?: boolean,"target_node_id": string }; Returns: Json
                            },
@@ -188,6 +225,18 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_my_league":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"join_league_week":
+{ Args: { "occurred_at": string,"target_user_id": string }; Returns: undefined
+                           },
+"league_display_name":
+{ Args: { "full_display_name": string }; Returns: string
+                           },
+"league_week_start":
+{ Args: { "moment": string }; Returns: string
+                           },
 "learner_local_date":
 { Args: { "moment"?: string,"target_user_id": string }; Returns: string
                            },
@@ -202,6 +251,9 @@ isOneToOne: false
                            },
 "sync_my_achievements":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"weekly_xp":
+{ Args: { "for_week_start": string,"target_user_id": string }; Returns: number
                            }
           }
           Enums: {

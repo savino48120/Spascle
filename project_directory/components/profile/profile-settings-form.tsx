@@ -76,7 +76,7 @@ export function ProfileSettingsForm({ profile, timeZones }: ProfileSettingsFormP
           required
           minLength={2}
           maxLength={32}
-          hint="Shown on your journey and, later, in leagues. 2 to 32 characters."
+          hint="Shown on your journey. In leagues, others see your first name and last initial. 2 to 32 characters, no links."
           defaultValue={errorState?.fields?.displayName ?? profile.displayName}
           errors={errorState?.fieldErrors?.displayName}
         />
@@ -139,7 +139,7 @@ export function ProfileSettingsForm({ profile, timeZones }: ProfileSettingsFormP
           <div className="flex flex-col gap-1">
             <Label htmlFor={`${fieldIdPrefix}-league-opt-out`}>Keep me out of leagues</Label>
             <p id={`${fieldIdPrefix}-league-hint`} className="text-body-sm text-foreground-muted">
-              Weekly leagues are coming soon. You keep your XP, streak and quests either way.
+              You won&apos;t appear on any leaderboard. You keep your XP, streak and quests either way.
             </p>
           </div>
         </div>

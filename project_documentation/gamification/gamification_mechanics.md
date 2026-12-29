@@ -104,6 +104,21 @@ Platinum → Titanium → Palladium**.
 - Top 7 promote, bottom 5 demote (none demote from Copper).
 - Learners can opt out of leagues and still keep XP and streaks.
 
+Built in M7:
+
+- **Week:** Monday 00:00 to Monday 00:00 UTC, the same for everyone in a cohort.
+- **Joining:** the first XP of the week places a learner in the newest open cohort of
+  their tier, or a new one when it holds 30. Everyone starts in Copper.
+- **Score:** all XP earned that week (decision D3, revisited: every XP source is
+  once per node or capped per day, so fake passes can claim the course's XP only once).
+- **Ties:** whoever joined the cohort first ranks higher.
+- **Rollover:** a scheduled job at 00:05 UTC on Mondays ranks every finished cohort and
+  moves tiers. In cohorts smaller than 12 the top 7 still promote first; the bottom 5
+  demote only from the ranks left. Learners who skip a week keep their tier.
+- **Privacy:** others see a shortened name ("Ada L.") and weekly XP only. Names that look
+  like links or emails show as "Learner", and the profile form refuses them. Opting out
+  removes the learner from this week's cohort straight away.
+
 ## 8. Achievements (built in M6)
 
 | Achievement | Unlock (what the database checks) | Reward |
