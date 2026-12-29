@@ -9,7 +9,7 @@ export const LEGAL = {
   contactEmail: "owiredumensah1@gmail.com",
   /** Where the operator is based; its law governs the terms. */
   homeCountry: "Ghana",
-  lastUpdated: "28 December 2026",
+  lastUpdated: "29 December 2026",
   /** Minimum age to create an account. */
   minimumAge: 13,
 } as const;

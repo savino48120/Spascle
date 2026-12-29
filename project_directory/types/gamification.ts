@@ -80,13 +80,32 @@ export interface UnlockedAchievement {
   rewardCrystals: number;
 }
 
+export type LeagueOutcome = "promoted" | "stayed" | "demoted";
+
+/** One row of a weekly league leaderboard: a shortened name and XP only (no ids). */
+export interface LeaderboardEntry {
+  rank: number;
+  /** The learner's own full name for their row; "First L." for everyone else. */
+  displayName: string;
+  weeklyXp: number;
+  isMe: boolean;
+}
+
+/** The learner's weekly league (gamification_mechanics.md §7). */
 export interface LeagueStanding {
+  /** 1 (Copper) to 7 (Palladium). */
+  tier: number;
   tierName: string;
   /** `null` until the learner earns XP this week and joins a cohort. */
   rank: number | null;
   weeklyXp: number;
-  /** XP needed this week to be placed in a cohort. */
-  xpToJoin: number;
+  isOptedOut: boolean;
+  /** ISO time the week ends (Monday 00:00 UTC). */
+  weekEndsAt: string;
+  /** Ranked cohort; empty until the learner joins. */
+  leaderboard: LeaderboardEntry[];
+  /** How last week's league ended, once it has closed. */
+  lastWeek: { tierName: string; rank: number; outcome: LeagueOutcome } | null;
 }
 
 export interface LevelProgress {

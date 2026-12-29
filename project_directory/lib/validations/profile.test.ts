@@ -23,6 +23,13 @@ describe("profileSettingsSchema", () => {
     expect(profileSettingsSchema.safeParse({ ...validSettings, timeZone: "Europe/London; drop" }).success).toBe(false);
     expect(profileSettingsSchema.safeParse({ ...validSettings, timeZone: "" }).success).toBe(false);
   });
+
+  it("keeps links and email addresses out of display names (they show on leaderboards)", () => {
+    for (const unsafeName of ["visit www.spam.example", "ada@example.test", "https://x.example", "buy cheap.com now"]) {
+      expect(profileSettingsSchema.safeParse({ ...validSettings, displayName: unsafeName }).success).toBe(false);
+    }
+    expect(profileSettingsSchema.safeParse({ ...validSettings, displayName: "Dr. Ada Lovelace" }).success).toBe(true);
+  });
 });
 
 describe("deleteAccountSchema", () => {

@@ -1,8 +1,8 @@
 # Gamification: Implementation Plan
 
-Status: In progress. M0 to M4 live on `main`, with Google and GitHub sign-in and sign-in as the entry point (D12). M5 and M6 done on `feat/gamification` (28 Dec 2026); they reach `main` once their migrations are pushed to the hosted database (§6). Next: M7
+Status: In progress. M0 to M6 live on `main` and in production (28 Dec 2026), with Google and GitHub sign-in and sign-in as the entry point (D12). M7 (leagues) done on `feat/gamification` (29 Dec 2026); it reaches `main` once its migration is pushed to the hosted database (§6). Next: M8
 Branch: `feat/gamification` (integration branch; milestones merge into it, then into `main`)
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 This plan turns the Phase 1 prototype into a working feature. It replaces the
 phase list in `gamification_plan.md` §4 as the delivery schedule; the
@@ -34,7 +34,7 @@ phase list in `gamification_plan.md` §4 as the delivery schedule; the
 | G3 | No backend: no Supabase packages, clients, `proxy.ts`, migrations or env validation | Blocks auth and persistence |
 | G4 | No automated tests or test runner | CLAUDE.md §15 requires tests for business logic (levels, roadmap, XP, streaks) |
 | G5 | Roadmap ignores whether a lesson is published (`getPublishedLessonKeys`) | A learner can be sent to an unwritten lesson as their "current" step |
-| G6 | Nav items Practice, Quests, Leagues, Profile have no pages ("Soon") | Fine for now; built in later milestones |
+| G6 | Nav items Practice, Quests, Leagues, Profile have no pages ("Soon") | Quests (M5), Profile (M6) and Leagues (M7) built; Practice still "Soon" |
 | G7 | Journey and `/learn/python` are not linked to each other; landing CTA goes to `/learn/python` | Journey is hard to find |
 | G8 | `cacheComponents` is on | Reading cookies (auth) in a page requires `Suspense` boundaries around dynamic parts; plan for it in M2 |
 | G9 | `api_contracts.md` is empty | Server Action contracts should be documented as they are built |
@@ -50,7 +50,7 @@ All recommendations below were **accepted** by the product owner on
 |---|---|---|---|
 | D1 | Does `/journey` replace `/learn/python` as the course home? | Keep both. `/journey` becomes the signed-in home; `/learn/python` stays the public outline (good for SEO and guests). Add links both ways | M1 |
 | D2 | Can guests (signed out) use the Journey? | Yes, read-only preview with demo-free empty progress and a sign-up prompt. Lessons stay fully public (PRD: no paywall on learning) | M1, M2 |
-| D3 | How are exercise passes trusted, given code runs in the browser? | MVP: accept a client-reported pass, but the server validates the node exists, prerequisites are met, it is idempotent (XP once) and rate-limited. Re-evaluate before leagues (M7), where cheating affects others; options then are a server-side runner or excluding exercise XP from league scores | M3 |
+| D3 | How are exercise passes trusted, given code runs in the browser? | MVP: accept a client-reported pass, but the server validates the node exists, prerequisites are met, it is idempotent (XP once) and rate-limited. Re-evaluate before leagues (M7), where cheating affects others; options then are a server-side runner or excluding exercise XP from league scores. **Revisited 29 Dec 2026 (M7):** all XP counts in leagues. Every XP source is once per node or capped per day, so fake passes can claim the published course's XP only once (one strong week, not a lasting lead), and excluding exercises would not help since lesson completions are client-reported too. Revisit if the course grows a lot or cheating shows up | M3 |
 | D4 | Keep "energy"? | Remove it from the UI in M1 (mechanics §5 recommends no learning limits). Keep the field out of `LearnerStats` | M1 |
 | D5 | Auth methods for launch | Email + password and magic link first; Google and GitHub OAuth in the same milestone if the Supabase project is set up for them; ORCID later. **Updated 28 Dec 2026:** Google and GitHub built. Apple dropped for now: it needs a paid Apple Developer Program membership, and only free providers are wanted | M2 |
 | D6 | Keep progress made before signing up? | No (re-confirmed 16 Dec 2026). Guests can use every lesson, exercise and celebration, but nothing is saved; progress starts at sign-up. The celebration screen invites guests to sign up | M3 |
@@ -264,6 +264,16 @@ Done when: each achievement in mechanics §8 unlocks from its real trigger; a us
 
 Done when: rollover tested on a fixture week; opted-out users never appear in cohorts; leaderboard leaks no other fields.
 
+Status (29 Dec 2026): done.
+
+- [x] D3 revisited: all XP counts (see §2).
+- [x] Migration `20261229000000_create_leagues.sql`: `league_cohorts`, `league_memberships` (no client access), `learner_stats.league_tier`; joining on the first XP of a UTC week via an `xp_events` trigger; `close_finished_leagues()` scheduled with `pg_cron` (Mondays 00:05 UTC), idempotent and catching up on missed runs; `get_my_league()` returns shortened names and XP only.
+- [x] Opt-out: never placed; opting out mid-week leaves the cohort at once.
+- [x] Name moderation: leaderboards show "First L."; names that look like links or emails show as "Learner" and are refused by the profile form. The terms already let us change offensive names.
+- [x] `/leagues` page: tier header with time left, last week's result, leaderboard with promotion and demotion zones (in words, not only colour), tier ladder, rules, opted-out and guest states, loading and error states. The Journey league card is live and links there; "Leagues" in the navigation.
+- [x] Privacy policy updated (what others see in leagues).
+- [x] Tests: 8 DB tests (`leagues.db.test.ts`: fixture-week rollover, Copper/Palladium bounds, 30-cap, opt-out, no extra fields, guests refused), unit tests for tiers, zones and mapping.
+
 ### M8: Release hardening (M)
 
 - Playwright end-to-end tests: sign up → complete lesson → XP and roadmap update → sign out.
@@ -294,7 +304,7 @@ Done when: rollover tested on a fixture week; opted-out users never appear in co
    `https://<project-ref>.supabase.co/auth/v1/callback` as the callback in each provider's console.
 5. Copy the three email templates and the password rules from `supabase/config.jsonc`; set up SMTP.
 
-**Production status (28 Dec 2026).** Project `fyfjmpwcnvifgrcmzsrp` (eu-central-1). Steps 1–4 done:
+**Production status (28 Dec 2026).** Project `fyfjmpwcnvifgrcmzsrp` (eu-central-1). Steps 1–4 done (M5 and M6 migrations applied 28 Dec 2026; M7's also enables `pg_cron`, which the hosted project supports):
 Vercel env set for Production only (previews run without accounts); all four migrations and
 the seed applied; Site URL `https://spascle.vercel.app` with redirect `https://spascle.vercel.app/**`;
 Google (app published, no logo so no verification) and GitHub enabled. Legal pages at `/privacy`

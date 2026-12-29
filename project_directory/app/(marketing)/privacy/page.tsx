@@ -91,9 +91,11 @@ export default function PrivacyPolicyPage() {
           if you accept analytics cookies (see section 4).
         </p>
         <p>
-          <strong>What others can see:</strong> today, nothing about you is shown to other learners. If we launch leagues
-          (weekly leaderboards), other learners in your league will see your display name and weekly XP, and you&apos;ll be able
-          to opt out. We&apos;ll update this policy before that happens.
+          <strong>What others can see:</strong> when you earn XP, you join a weekly league: a leaderboard of up to 30
+          learners. They see a short form of your display name (first name and last initial, e.g. &quot;Ada L.&quot;) and the
+          XP you earned that week, nothing else. To stay off leaderboards, tick &quot;Keep me out of leagues&quot; on your
+          Profile page; you leave this week&apos;s league straight away. We keep each week&apos;s final rank so we can show
+          your result and move you between leagues.
         </p>
       </LegalSection>
 
@@ -101,8 +103,8 @@ export default function PrivacyPolicyPage() {
         <LegalList>
           <li>
             <strong>To provide your account and save your progress</strong>: creating your account, signing you in, recording
-            completed steps, and working out XP, levels and streaks. We rely on this being necessary to provide the service you
-            asked for (a contract with you).
+            completed steps, and working out XP, levels, streaks and weekly leagues. We rely on this being necessary to provide
+            the service you asked for (a contract with you).
           </li>
           <li>
             <strong>To send account emails</strong>: confirmation, sign-in links and password resets. Same basis. We don&apos;t
