@@ -100,8 +100,8 @@ export interface LeagueStanding {
   rank: number | null;
   weeklyXp: number;
   isOptedOut: boolean;
-  /** ISO time the week ends (Monday 00:00 UTC). */
-  weekEndsAt: string;
+  /** ISO time the week ends (Monday 00:00 UTC); `null` for the starter standing. */
+  weekEndsAt: string | null;
   /** Ranked cohort; empty until the learner joins. */
   leaderboard: LeaderboardEntry[];
   /** How last week's league ended, once it has closed. */
